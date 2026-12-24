@@ -288,19 +288,22 @@ export async function fulfillCheckout(sessionId: string) {
   }
 
   const card = charge?.payment_method_details?.card;
+  const chargeDetails: ChargeDetails = {
+    transactionId,
+    receiptUrl: charge?.receipt_url ?? undefined,
+    method: charge?.payment_method_details?.type ?? 'card',
+    cardBrand: card?.brand ?? undefined,
+    cardLast4: card?.last4 ?? undefined,
+  };
   let paid: PaymentDocument | null;
   try {
     paid = await Payment.findOneAndUpdate(
       { _id: payment._id, status: { $nin: ['PAID', 'REFUNDED'] } },
       {
         $set: {
+          ...chargeDetails,
           status: 'PAID',
           paidAt: charge?.created ? new Date(charge.created * 1000) : new Date(),
-          transactionId,
-          receiptUrl: charge?.receipt_url ?? undefined,
-          method: charge?.payment_method_details?.type ?? 'card',
-          cardBrand: card?.brand ?? undefined,
-          cardLast4: card?.last4 ?? undefined,
         },
         $unset: { failureReason: 1 },
       },
@@ -308,7 +311,7 @@ export async function fulfillCheckout(sessionId: string) {
     );
   } catch (error) {
     // The partial unique index refused a second PAID payment for this request.
-    if (isDuplicateKey(error)) return refundDuplicate(payment, transactionId);
+    if (isDuplicateKey(error)) return refundDuplicate(payment, chargeDetails);
     throw error;
   }
 
@@ -318,6 +321,15 @@ export async function fulfillCheckout(sessionId: string) {
   await markRequestPaid(paid, request);
   await closeOtherAttempts(paid);
   return paid;
+}
+
+/** What Stripe tells us about a successful charge. */
+interface ChargeDetails {
+  transactionId?: string;
+  receiptUrl?: string;
+  method: string;
+  cardBrand?: string;
+  cardLast4?: string;
 }
 
 /** Re-create a missing attempt from the session's metadata (e.g. after a crash). */
@@ -419,7 +431,8 @@ async function closeOtherAttempts(paid: PaymentDocument) {
 }
 
 /** A second successful payment for an already paid request is refunded automatically. */
-async function refundDuplicate(payment: PaymentDocument, transactionId: string | undefined) {
+async function refundDuplicate(payment: PaymentDocument, details: ChargeDetails) {
+  const { transactionId } = details;
   let refundId: string | undefined;
   try {
     if (!transactionId) throw new Error('No PaymentIntent on the session');
@@ -436,7 +449,7 @@ async function refundDuplicate(payment: PaymentDocument, transactionId: string |
     console.error(`Refund of duplicate payment ${payment._id} failed:`, error);
     await Payment.updateOne(
       { _id: payment._id },
-      { transactionId, failureReason: 'Duplicate payment: automatic refund failed, needs review.' },
+      { ...details, failureReason: 'Duplicate payment: automatic refund failed, needs review.' },
     );
     await notifyAdmins({
       type: 'PAYMENT',
@@ -450,8 +463,8 @@ async function refundDuplicate(payment: PaymentDocument, transactionId: string |
   const refunded = await Payment.findOneAndUpdate(
     { _id: payment._id },
     {
+      ...details,
       status: 'REFUNDED',
-      transactionId,
       refundId,
       refundedAt: new Date(),
       failureReason: 'This request was already paid, so this second payment was refunded.',
