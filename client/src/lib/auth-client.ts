@@ -20,3 +20,12 @@ export const DASHBOARD_HOME: Record<Role, string> = {
 
 export const dashboardFor = (role: string | null | undefined) =>
   DASHBOARD_HOME[(role as Role) ?? "customer"] ?? DASHBOARD_HOME.customer;
+
+const PROFILE_PATH: Record<Role, string> = {
+  admin: "/admin/profile",
+  operator: "/operator/profile",
+  customer: "/dashboard/profile",
+};
+
+export const profileFor = (role: string | null | undefined) =>
+  PROFILE_PATH[(role as Role) ?? "customer"] ?? PROFILE_PATH.customer;
