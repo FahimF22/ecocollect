@@ -228,3 +228,24 @@ export async function deleteCategory(id: string) {
   );
   await deleteImage(category.imagePublicId);
 }
+
+/** Every category with its current price and the latest change, for the pricing page. */
+export async function listPricing() {
+  const categories = await Category.find()
+    .select('name slug image isActive pricePerKg priceHistory')
+    .populate('priceHistory.changedBy', 'name')
+    .sort({ name: 1 })
+    .collation({ locale: 'en' })
+    .lean();
+
+  return categories.map(({ priceHistory = [], ...category }) => {
+    const last = priceHistory.at(-1);
+    return {
+      ...category,
+      changeCount: Math.max(0, priceHistory.length - 1),
+      previousPrice: priceHistory.at(-2)?.price ?? null,
+      lastChangedAt: last?.changedAt ?? null,
+      lastChangedBy: last?.changedBy ?? null,
+    };
+  });
+}

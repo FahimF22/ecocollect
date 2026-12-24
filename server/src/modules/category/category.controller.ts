@@ -33,6 +33,11 @@ export const list: RequestHandler = async (req, res) => {
   sendResponse(res, { message: 'Categories fetched', data: categories, meta });
 };
 
+export const pricing: RequestHandler = async (_req, res) => {
+  const categories = await categoryService.listPricing();
+  sendResponse(res, { message: 'Pricing fetched', data: categories });
+};
+
 export const getOne: RequestHandler = async (req, res) => {
   const { id } = idParams.parse(req.params);
   const category = await categoryService.getCategory(id);

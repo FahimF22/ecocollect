@@ -15,6 +15,7 @@ export const adminCategoryRoutes = Router();
 
 adminCategoryRoutes.get('/', categoryController.list);
 adminCategoryRoutes.post('/', imageUpload('image'), categoryController.create);
+adminCategoryRoutes.get('/pricing', categoryController.pricing);
 adminCategoryRoutes.get('/:id', categoryController.getOne);
 adminCategoryRoutes.patch('/:id', imageUpload('image'), categoryController.update);
 adminCategoryRoutes.patch('/:id/status', categoryController.setStatus);
