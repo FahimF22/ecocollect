@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 import { ApiError } from '../utils/ApiError.js';
 import { isProduction } from '../config/env.js';
+import { isStripeError } from '../config/stripe.js';
 
 interface ErrorBody {
   success: false;
@@ -62,6 +63,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     // Malformed JSON request body
     statusCode = 400;
     body.message = 'Request body is not valid JSON';
+  } else if (isStripeError(err)) {
+    // Stripe was unreachable or refused a call we did not expect to fail.
+    console.error('Stripe error:', err.type, err.code, err.message);
+    statusCode = 502;
+    body.message = 'The payment gateway could not be reached. Please try again in a moment.';
   } else if (typeof err?.status === 'number' && err.status < 500) {
     // Errors raised by body-parser and other Express middleware (e.g. payload too large)
     statusCode = err.status;
