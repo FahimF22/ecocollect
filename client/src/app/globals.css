@@ -94,6 +94,11 @@
   --chart-3: oklch(0.6 0.12 240);
   --chart-4: oklch(0.65 0.15 25);
   --chart-5: oklch(0.55 0.08 300);
+  /* Dashboard charts (validated with the dataviz palette checks on the card surface) */
+  --chart-accent: #00866a; /* one series; L/chroma in band, 4.5:1 on white */
+  --chart-muted: #9ca7a8; /* de-emphasis part (always labelled + table view) */
+  --chart-grid: #e2eae9;
+  --chart-axis: #c4cdcc;
   --radius: 0.75rem;
   --sidebar: oklch(0.26 0.045 190);
   --sidebar-foreground: oklch(0.93 0.02 170);
@@ -135,6 +140,10 @@
   --chart-3: oklch(0.7 0.12 240);
   --chart-4: oklch(0.72 0.15 25);
   --chart-5: oklch(0.68 0.09 300);
+  --chart-accent: #23aa8a;
+  --chart-muted: #5c6566;
+  --chart-grid: #273637;
+  --chart-axis: #415151;
   --sidebar: oklch(0.2 0.03 195);
   --sidebar-foreground: oklch(0.93 0.02 170);
   --sidebar-primary: oklch(0.83 0.16 82);
