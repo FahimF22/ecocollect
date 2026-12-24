@@ -199,7 +199,9 @@ export async function getMyRequest(customerId: Types.ObjectId, id: string) {
   if (!request) throw ApiError.notFound('Request not found');
 
   const payments = await Payment.find({ request: request._id })
-    .select('amount currency method status transactionId paidAt receiptUrl createdAt')
+    .select(
+      'amount currency method cardBrand cardLast4 status transactionId paidAt receiptUrl failureReason refundedAt createdAt',
+    )
     .sort({ createdAt: -1 })
     .lean();
 

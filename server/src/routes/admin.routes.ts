@@ -3,6 +3,7 @@ import { authenticate, authorize } from '../middlewares/auth.js';
 import { adminAreaRoutes } from '../modules/area/area.routes.js';
 import { adminCategoryRoutes } from '../modules/category/category.routes.js';
 import { adminOperatorRoutes } from '../modules/operator/operator.routes.js';
+import { adminPaymentRoutes } from '../modules/payment/payment.routes.js';
 import { adminRequestRoutes } from '../modules/request/request.routes.js';
 import { adminCenterRoutes } from '../modules/recyclingCenter/recyclingCenter.routes.js';
 
@@ -19,5 +20,6 @@ router.use('/areas', adminAreaRoutes);
 router.use('/recycling-centers', adminCenterRoutes);
 router.use('/operators', adminOperatorRoutes);
 router.use('/requests', adminRequestRoutes);
+router.use('/payments', adminPaymentRoutes);
 
 export default router;
