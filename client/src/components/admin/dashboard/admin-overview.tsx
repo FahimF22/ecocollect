@@ -205,7 +205,7 @@ export function AdminOverview() {
 
             <ChartCard
               title="Monthly revenue"
-              description="Verified Stripe payments per month, last 12 months"
+              description="Verified payments per month, last 12 months"
               loading={loading}
               empty={noRevenue && "No payments in the last 12 months yet."}
               table={{
