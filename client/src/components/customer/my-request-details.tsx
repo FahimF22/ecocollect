@@ -4,9 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, FileQuestion, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { CancelRequestDialog } from "@/components/customer/cancel-request-dialog";
 import { EmptyState } from "@/components/dashboard/empty-state";
+import { PayNowCard } from "@/components/payments/pay-now-card";
+import { PaymentReturnHandler } from "@/components/payments/payment-return-handler";
 import { QueryError } from "@/components/dashboard/query-error";
 import { PaymentStatusBadge, RequestStatusBadge } from "@/components/dashboard/status-badge";
 import { RequestDetailsSkeleton } from "@/components/requests/request-details-skeleton";
@@ -85,6 +87,9 @@ export function MyRequestDetails() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <PaymentReturnHandler />
+      </Suspense>
       {backLink}
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -110,6 +115,7 @@ export function MyRequestDetails() {
 
       <div className="space-y-6">
         <ReasonAlert request={request} />
+        {request.status === "AWAITING_PAYMENT" && <PayNowCard request={request} />}
         <RequestProgress request={request} />
 
         <div className="grid gap-6 lg:grid-cols-3">
