@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authenticate, authorize } from '../middlewares/auth.js';
+import { adminAreaRoutes } from '../modules/area/area.routes.js';
 import { adminCategoryRoutes } from '../modules/category/category.routes.js';
 
 /**
@@ -11,5 +12,6 @@ const router = Router();
 router.use(authenticate, authorize('admin'));
 
 router.use('/categories', adminCategoryRoutes);
+router.use('/areas', adminAreaRoutes);
 
 export default router;
