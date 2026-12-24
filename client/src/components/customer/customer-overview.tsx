@@ -13,6 +13,7 @@ import {
   Truck,
 } from "lucide-react";
 import Link from "next/link";
+import { RecyclingSplit } from "@/components/charts/recycling-split";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { PageIntro } from "@/components/dashboard/page-intro";
 import { QueryError } from "@/components/dashboard/query-error";
@@ -147,8 +148,8 @@ export function CustomerOverview() {
               />
             </div>
           ) : (
-            <div className="grid gap-6 lg:grid-cols-3">
-              <section className="min-w-0 overflow-hidden rounded-xl border bg-card lg:col-span-2">
+            <div className="space-y-6">
+              <section className="min-w-0 overflow-hidden rounded-xl border bg-card">
                 <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
                   <div>
                     <h2 className="font-heading text-lg font-semibold">Recent requests</h2>
@@ -167,13 +168,29 @@ export function CustomerOverview() {
                   hrefFor={requestHref}
                 />
               </section>
-              <SectionCard title="Status overview" description="All your requests by stage">
-                {data ? (
-                  <StatusBreakdown counts={data.statusCounts} />
-                ) : (
-                  <Skeleton className="h-40 w-full" />
-                )}
-              </SectionCard>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <SectionCard title="Status overview" description="All your requests by stage">
+                  {data ? (
+                    <StatusBreakdown counts={data.statusCounts} />
+                  ) : (
+                    <Skeleton className="h-40 w-full" />
+                  )}
+                </SectionCard>
+                <SectionCard
+                  title="Your recycling impact"
+                  description="What happened to the waste we collected from you"
+                >
+                  {data ? (
+                    <RecyclingSplit
+                      recycledKg={data.recycledKg}
+                      nonRecycledKg={data.nonRecycledKg}
+                      pendingKg={data.pendingKg}
+                    />
+                  ) : (
+                    <Skeleton className="h-32 w-full" />
+                  )}
+                </SectionCard>
+              </div>
             </div>
           )}
         </div>
