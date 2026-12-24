@@ -234,9 +234,9 @@ export function AdminOverview() {
             </ChartCard>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-5">
+          <div className="grid gap-6 xl:grid-cols-5">
             <ChartCard
-              className="lg:col-span-3"
+              className="xl:col-span-3"
               title="Waste category distribution"
               description="Weighed waste collected per category, largest first"
               loading={loading}
@@ -275,7 +275,7 @@ export function AdminOverview() {
             </ChartCard>
 
             <ChartCard
-              className="lg:col-span-2"
+              className="xl:col-span-2"
               title="Recycled vs non-recycled"
               description="Sorted waste by outcome"
               loading={loading}
@@ -286,9 +286,9 @@ export function AdminOverview() {
             </ChartCard>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-5">
+          <div className="grid gap-6 xl:grid-cols-5">
             <ChartCard
-              className="lg:col-span-2"
+              className="xl:col-span-2"
               title="Request status distribution"
               description="All requests by workflow stage"
               loading={loading}
@@ -310,7 +310,7 @@ export function AdminOverview() {
               />
             </ChartCard>
 
-            <AreaStatsTable className="lg:col-span-3" areas={data?.areas} loading={loading} />
+            <AreaStatsTable className="xl:col-span-3" areas={data?.areas} loading={loading} />
           </div>
 
           <CenterStatsTable centers={data?.centers} loading={loading} />
