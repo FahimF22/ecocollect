@@ -174,3 +174,19 @@ export interface PickupRequest {
 }
 
 export type StatusCounts = Partial<Record<RequestStatus | "ALL", number>>;
+
+/** GET /api/requests/summary: the customer dashboard numbers. */
+export interface CustomerSummary {
+  totalRequests: number;
+  pending: number;
+  scheduled: number;
+  completed: number;
+  awaitingPayment: number;
+  collectedKg: number;
+  recycledKg: number;
+  collectedPickups: number;
+  totalPaid: number;
+  payments: number;
+  statusCounts: StatusCounts;
+  recent: PickupRequest[];
+}

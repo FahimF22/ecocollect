@@ -40,3 +40,14 @@ export const TIME_SLOTS = [
   "14:00 - 16:00",
   "16:00 - 18:00",
 ] as const;
+
+/** Pickup request rules (must match the server's REQUEST_RULES). */
+export const REQUEST_RULES = {
+  maxCategories: 10,
+  minItemWeightKg: 0.1,
+  maxItemWeightKg: 1000,
+  minTotalWeightKg: 5,
+  minDaysAhead: 1,
+  maxDaysAhead: 30,
+  maxNoteLength: 500,
+} as const;

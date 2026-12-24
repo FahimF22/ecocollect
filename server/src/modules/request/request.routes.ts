@@ -11,6 +11,7 @@ router.use(authenticate, authorize('customer'));
 router.post('/', customerController.create);
 router.get('/', customerController.listMine);
 router.get('/status-counts', customerController.statusCounts);
+router.get('/summary', customerController.summary);
 router.get('/:id', customerController.getMine);
 router.patch('/:id/cancel', customerController.cancel);
 

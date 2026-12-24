@@ -30,6 +30,7 @@ import { QueryError } from "@/components/dashboard/query-error";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ActiveBadge } from "@/components/dashboard/status-badge";
 import { RequestsTable } from "@/components/requests/requests-table";
+import { StatusBreakdown } from "@/components/requests/status-breakdown";
 import { UserAvatar } from "@/components/site/user-menu";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,8 +43,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, errorMessage, isNotFound } from "@/lib/api";
 import { formatDate, formatKg, formatNumber } from "@/lib/format";
-import { REQUEST_STATUSES, REQUEST_STATUS_META, TONE_BAR } from "@/lib/status";
-import { cn } from "@/lib/utils";
 import type { AdminOperator, PickupRequest } from "@/types/admin";
 
 function InfoRow({
@@ -140,7 +139,6 @@ export function OperatorDetails() {
   const operator = detail.data;
   const stats = operator?.stats;
   const breakdown = operator?.statusBreakdown ?? {};
-  const maxCount = Math.max(1, ...Object.values(breakdown).map((count) => count ?? 0));
 
   return (
     <>
@@ -265,29 +263,8 @@ export function OperatorDetails() {
             <h2 className="mb-4 font-heading text-lg font-semibold">Requests by status</h2>
             {!operator ? (
               <Skeleton className="h-40 w-full" />
-            ) : Object.keys(breakdown).length === 0 ? (
-              <p className="text-sm text-muted-foreground">No requests assigned yet.</p>
             ) : (
-              <ul className="space-y-3">
-                {REQUEST_STATUSES.filter((status) => breakdown[status]).map((status) => {
-                  const meta = REQUEST_STATUS_META[status];
-                  const count = breakdown[status] ?? 0;
-                  return (
-                    <li key={status}>
-                      <div className="mb-1 flex justify-between text-sm">
-                        <span>{meta.label}</span>
-                        <span className="font-medium tabular-nums">{count}</span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className={cn("h-full rounded-full", TONE_BAR[meta.tone])}
-                          style={{ width: `${(count / maxCount) * 100}%` }}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <StatusBreakdown counts={breakdown} empty="No requests assigned yet." />
             )}
           </section>
         </div>
