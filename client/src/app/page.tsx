@@ -14,8 +14,8 @@ export default function Home() {
         Smarter waste collection for cleaner neighbourhoods
       </h1>
       <p className="max-w-xl text-lg text-muted-foreground">
-        EcoCollect lets households and businesses book a pickup, track it from request to
-        recycling, and pay only for what was actually collected.
+        EcoCollect lets households and businesses book a pickup, track it from request to recycling,
+        and pay only for what was actually collected.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button size="lg">Request Waste Pickup</Button>
