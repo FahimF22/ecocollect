@@ -3,6 +3,7 @@ import { isOwnImageUrl } from '../../config/cloudinary.js';
 import type { AuthUser } from '../../middlewares/auth.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { taka } from '../../utils/money.js';
+import { categoryBreakdown, recyclingBreakdown } from '../stats/stats.admin.service.js';
 import {
   dhakaDateFromToday,
   formatDhakaDate,
@@ -63,7 +64,7 @@ export async function getAssignedRequest(operatorId: Types.ObjectId, id: string)
 /** Numbers for the operator dashboard, over the requests assigned to them. */
 export async function operatorSummary(operatorId: Types.ObjectId) {
   const months = lastMonthKeys(6);
-  const [counts, weights, monthlyRows, upcoming] = await Promise.all([
+  const [counts, weights, monthlyRows, upcoming, categories, recycling] = await Promise.all([
     countByStatus(assignedTo(operatorId)),
     CollectionRequest.aggregate<{ collectedKg: number; recycledKg: number; nonRecycledKg: number }>(
       [
@@ -109,6 +110,8 @@ export async function operatorSummary(operatorId: Types.ObjectId) {
       } as ListRequestsQuery,
       assignedTo(operatorId),
     ),
+    categoryBreakdown(assignedTo(operatorId)),
+    recyclingBreakdown(assignedTo(operatorId)),
   ]);
 
   const byMonth = new Map(monthlyRows.map((row) => [row._id, row]));
@@ -130,6 +133,13 @@ export async function operatorSummary(operatorId: Types.ObjectId) {
       weightKg: round2(byMonth.get(month)?.weightKg ?? 0),
     })),
     upcoming: upcoming.requests,
+    categories: categories.map((row) => ({
+      category: row._id,
+      name: row.name,
+      collectedKg: round2(row.collectedKg),
+      requests: row.requests,
+    })),
+    pendingKg: recycling.pendingKg,
   };
 }
 

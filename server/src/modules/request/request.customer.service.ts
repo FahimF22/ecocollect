@@ -7,6 +7,7 @@ import { Area } from '../area/area.model.js';
 import { Category } from '../category/category.model.js';
 import { notify, notifyAdmins } from '../notification/notification.service.js';
 import { Payment } from '../payment/payment.model.js';
+import { recyclingBreakdown } from '../stats/stats.admin.service.js';
 import { User } from '../user/user.model.js';
 import { CollectionRequest } from './request.model.js';
 import { countByStatus, findRequests, requestLink } from './request.query.js';
@@ -149,7 +150,7 @@ export const myStatusCounts = (customerId: Types.ObjectId) =>
 
 /** Numbers for the customer dashboard, from real aggregations over their own data. */
 export async function customerSummary(customerId: Types.ObjectId) {
-  const [counts, waste, paid, recent] = await Promise.all([
+  const [counts, waste, paid, recent, recycling] = await Promise.all([
     countByStatus({ customer: customerId }),
     CollectionRequest.aggregate<{ collectedKg: number; recycledKg: number; pickups: number }>([
       { $match: { customer: customerId, totalActualWeight: { $ne: null } } },
@@ -170,6 +171,7 @@ export async function customerSummary(customerId: Types.ObjectId) {
       { page: 1, limit: 5, sortBy: 'createdAt', sortOrder: 'desc' } as ListRequestsQuery,
       { customer: customerId },
     ),
+    recyclingBreakdown({ customer: customerId }),
   ]);
 
   return {
@@ -181,6 +183,8 @@ export async function customerSummary(customerId: Types.ObjectId) {
     awaitingPayment: counts.AWAITING_PAYMENT ?? 0,
     collectedKg: round2(waste[0]?.collectedKg ?? 0),
     recycledKg: round2(waste[0]?.recycledKg ?? 0),
+    nonRecycledKg: recycling.nonRecycledKg,
+    pendingKg: recycling.pendingKg,
     collectedPickups: waste[0]?.pickups ?? 0,
     totalPaid: round2(paid[0]?.totalPaid ?? 0),
     payments: paid[0]?.payments ?? 0,

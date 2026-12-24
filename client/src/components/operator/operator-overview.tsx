@@ -11,6 +11,11 @@ import {
   Scale,
 } from "lucide-react";
 import Link from "next/link";
+import { ChartCard } from "@/components/charts/chart-card";
+import { monthLong, monthTick } from "@/components/charts/chart-utils";
+import { ColumnChart } from "@/components/charts/column-chart";
+import { HorizontalBarChart } from "@/components/charts/horizontal-bar-chart";
+import { RecyclingSplit } from "@/components/charts/recycling-split";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { PageIntro } from "@/components/dashboard/page-intro";
 import { QueryError } from "@/components/dashboard/query-error";
@@ -35,6 +40,8 @@ export function OperatorOverview() {
   });
   const data = summary.data;
   const loading = summary.isPending;
+  const monthly = data?.monthly ?? [];
+  const categories = data?.categories ?? [];
 
   return (
     <>
@@ -124,67 +131,126 @@ export function OperatorOverview() {
             />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            <section className="min-w-0 overflow-hidden rounded-xl border bg-card lg:col-span-2">
-              <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
-                <div>
-                  <h2 className="font-heading text-lg font-semibold">Upcoming pickups</h2>
-                  <p className="text-sm text-muted-foreground">Scheduled, soonest first</p>
-                </div>
-                <Button asChild variant="ghost" size="sm">
-                  <Link href="/operator/requests?status=SCHEDULED&sort=scheduledDate%3Aasc">
-                    View all
-                    <ArrowRight />
-                  </Link>
-                </Button>
+          <section className="min-w-0 overflow-hidden rounded-xl border bg-card">
+            <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
+              <div>
+                <h2 className="font-heading text-lg font-semibold">Upcoming pickups</h2>
+                <p className="text-sm text-muted-foreground">Scheduled, soonest first</p>
               </div>
-              {data && data.upcoming.length === 0 ? (
-                <EmptyState
-                  icon={CalendarClock}
-                  title="No scheduled pickups"
-                  description="Confirm the schedule of your new assignments and they will show up here."
-                />
-              ) : (
-                <RequestsTable
-                  requests={data?.upcoming ?? []}
-                  loading={loading}
-                  hrefFor={(id) => `/operator/requests/${id}`}
-                  showCustomer
-                />
-              )}
-            </section>
-
-            <div className="min-w-0 space-y-6">
-              <SectionCard title="Waste handled" description="Across all your pickups">
-                {data ? (
-                  <dl className="space-y-3 text-sm">
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Collected</dt>
-                      <dd className="font-semibold tabular-nums">{formatKg(data.collectedKg)}</dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Recycled</dt>
-                      <dd className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
-                        {formatKg(data.recycledKg)}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Not recyclable</dt>
-                      <dd className="font-semibold tabular-nums">{formatKg(data.nonRecycledKg)}</dd>
-                    </div>
-                  </dl>
-                ) : (
-                  <Skeleton className="h-20 w-full" />
-                )}
-              </SectionCard>
-              <SectionCard title="Status overview" description="All your assignments by stage">
-                {data ? (
-                  <StatusBreakdown counts={data.statusCounts} empty="No assignments yet." />
-                ) : (
-                  <Skeleton className="h-32 w-full" />
-                )}
-              </SectionCard>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/operator/requests?status=SCHEDULED&sort=scheduledDate%3Aasc">
+                  View all
+                  <ArrowRight />
+                </Link>
+              </Button>
             </div>
+            {data && data.upcoming.length === 0 ? (
+              <EmptyState
+                icon={CalendarClock}
+                title="No scheduled pickups"
+                description="Confirm the schedule of your new assignments and they will show up here."
+              />
+            ) : (
+              <RequestsTable
+                requests={data?.upcoming ?? []}
+                loading={loading}
+                hrefFor={(id) => `/operator/requests/${id}`}
+                showCustomer
+              />
+            )}
+          </section>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <SectionCard
+              title="Total collected waste"
+              description="Weighed at your pickups, and how it was sorted"
+            >
+              {data ? (
+                <div className="space-y-4">
+                  <p className="font-heading text-3xl font-bold tracking-tight tabular-nums">
+                    {formatKg(data.collectedKg)}
+                  </p>
+                  <RecyclingSplit
+                    recycledKg={data.recycledKg}
+                    nonRecycledKg={data.nonRecycledKg}
+                    pendingKg={data.pendingKg}
+                  />
+                </div>
+              ) : (
+                <Skeleton className="h-40 w-full" />
+              )}
+            </SectionCard>
+            <SectionCard title="Status overview" description="All your assignments by stage">
+              {data ? (
+                <StatusBreakdown counts={data.statusCounts} empty="No assignments yet." />
+              ) : (
+                <Skeleton className="h-32 w-full" />
+              )}
+            </SectionCard>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ChartCard
+              title="Collection statistics"
+              description="Pickups you collected per month, last 6 months"
+              loading={loading}
+              empty={
+                monthly.every((m) => m.pickups === 0) &&
+                "No pickups collected in the last 6 months."
+              }
+              table={{
+                columns: [
+                  { label: "Month" },
+                  { label: "Pickups", numeric: true },
+                  { label: "Weight", numeric: true },
+                ],
+                rows: monthly.map((m) => ({
+                  key: m.month,
+                  cells: [monthLong(m.month), formatNumber(m.pickups), formatKg(m.weightKg)],
+                })),
+              }}
+            >
+              <ColumnChart
+                data={monthly.map((m) => ({
+                  key: m.month,
+                  value: m.pickups,
+                  details: [{ label: "collected", value: formatKg(m.weightKg) }],
+                }))}
+                seriesLabel="pickups"
+                format={formatNumber}
+                tickLabel={monthTick}
+                tooltipTitle={monthLong}
+              />
+            </ChartCard>
+
+            <ChartCard
+              title="Waste category distribution"
+              description="Weight you collected per category, largest first"
+              loading={loading}
+              empty={categories.length === 0 && "Collected waste will show up here by category."}
+              table={{
+                columns: [
+                  { label: "Category" },
+                  { label: "Collected", numeric: true },
+                  { label: "Pickups", numeric: true },
+                ],
+                rows: categories.map((c) => ({
+                  key: c.category,
+                  cells: [c.name, formatKg(c.collectedKg), formatNumber(c.requests)],
+                })),
+              }}
+            >
+              <HorizontalBarChart
+                data={categories.map((c) => ({
+                  key: c.category,
+                  label: c.name,
+                  value: c.collectedKg,
+                  details: [{ label: "pickups", value: formatNumber(c.requests) }],
+                }))}
+                seriesLabel="collected"
+                format={formatKg}
+              />
+            </ChartCard>
           </div>
         </div>
       )}

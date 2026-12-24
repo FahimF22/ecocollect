@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { SessionCheck } from "@/components/dashboard/session-check";
+import { AdminOverview } from "@/components/admin/dashboard/admin-overview";
 
 export const metadata: Metadata = { title: "Admin dashboard" };
 
 export default function AdminDashboardPage() {
-  return <SessionCheck title="Admin dashboard" />;
+  return <AdminOverview />;
 }
