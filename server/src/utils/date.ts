@@ -26,3 +26,23 @@ export function isValidDateString(value: string) {
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
+
+const readableDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: BUSINESS_TIME_ZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** "Mon, 28 Dec 2026" in Bangladesh time, for messages and notifications. */
+export const formatDhakaDate = (date: Date) => readableDate.format(date);
+
+/** `YYYY-MM` keys of the last `count` months up to this one, in Bangladesh time. */
+export function lastMonthKeys(count: number, now = new Date()) {
+  const [year, month] = dhakaDateString(now).split('-').map(Number) as [number, number];
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(Date.UTC(year, month - 1 - (count - 1 - index), 1));
+    return date.toISOString().slice(0, 7);
+  });
+}
