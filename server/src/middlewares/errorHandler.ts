@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from 'express';
+import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 import { ApiError } from '../utils/ApiError.js';
 import { isProduction } from '../config/env.js';
@@ -17,6 +18,17 @@ const formatZodIssues = (error: ZodError) =>
     message: issue.message,
   }));
 
+const toLabel = (field: string) =>
+  field.charAt(0).toUpperCase() +
+  field
+    .slice(1)
+    .replace(/([A-Z])/g, ' $1')
+    .toLowerCase();
+
+/** MongoDB duplicate key error (E11000), e.g. an email or category name that already exists. */
+const isDuplicateKeyError = (err: unknown): err is { code: number; keyValue?: object } =>
+  typeof err === 'object' && err !== null && 'code' in err && err.code === 11000;
+
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   let statusCode = 500;
   const body: ErrorBody = { success: false, message: 'Something went wrong. Please try again.' };
@@ -29,6 +41,20 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     statusCode = 400;
     body.message = 'Validation failed';
     body.errors = formatZodIssues(err);
+  } else if (err instanceof mongoose.Error.ValidationError) {
+    statusCode = 400;
+    body.message = 'Validation failed';
+    body.errors = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
+  } else if (err instanceof mongoose.Error.CastError) {
+    statusCode = 400;
+    body.message = `Invalid ${err.path}`;
+  } else if (isDuplicateKeyError(err)) {
+    statusCode = 409;
+    const field = Object.keys(err.keyValue ?? {})[0];
+    body.message = field ? `${toLabel(field)} already exists` : 'This record already exists';
+  } else if (err instanceof mongoose.Error.MongooseServerSelectionError) {
+    statusCode = 503;
+    body.message = 'Database is temporarily unavailable. Please try again shortly.';
   } else if (err instanceof SyntaxError && 'body' in err) {
     // Malformed JSON request body
     statusCode = 400;
