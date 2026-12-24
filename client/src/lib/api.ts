@@ -146,3 +146,7 @@ export const errorMessage = (
   error: unknown,
   fallback = "Something went wrong. Please try again.",
 ) => (error instanceof Error && error.message ? error.message : fallback);
+
+/** A detail lookup that failed because the record is gone or the id in the URL is malformed. */
+export const isNotFound = (error: unknown) =>
+  error instanceof ApiError && (error.status === 404 || error.status === 400);

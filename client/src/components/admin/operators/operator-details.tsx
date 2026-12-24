@@ -40,7 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApiError, api, errorMessage } from "@/lib/api";
+import { api, errorMessage, isNotFound } from "@/lib/api";
 import { formatDate, formatKg, formatNumber } from "@/lib/format";
 import { REQUEST_STATUSES, REQUEST_STATUS_META, TONE_BAR } from "@/lib/status";
 import { cn } from "@/lib/utils";
@@ -123,7 +123,7 @@ export function OperatorDetails() {
       <>
         {backLink}
         <div className="rounded-xl border bg-card">
-          {detail.error instanceof ApiError && detail.error.status === 404 ? (
+          {isNotFound(detail.error) ? (
             <EmptyState
               icon={UserX}
               title="Operator not found"
