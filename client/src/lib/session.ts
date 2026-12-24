@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { forbidden, redirect } from "next/navigation";
+import { forbidden, redirect, unauthorized } from "next/navigation";
 import { cache } from "react";
 import { auth } from "./auth";
 import { dashboardFor, type Role } from "./auth-client";
@@ -18,7 +18,9 @@ interface RequireRoleOptions {
 
 /**
  * Server-side guard for dashboard areas:
- * - no session → /login
+ * - no session → the Unauthorized page (401). Visitors without a session cookie
+ *   never get here: proxy.ts sends them to /login first, so this is a session that
+ *   expired or was revoked.
  * - deactivated account → /login with a message
  * - role in `redirectRoles` → that role's own dashboard
  * - any other role → the Access Denied page (403)
@@ -26,7 +28,7 @@ interface RequireRoleOptions {
 export async function requireRole(allowed: readonly Role[], options: RequireRoleOptions = {}) {
   const session = await getSession();
 
-  if (!session) redirect("/login");
+  if (!session) unauthorized();
   if (session.user.isActive === false) redirect("/login?error=account_deactivated");
 
   const role = (session.user.role ?? "customer") as Role;
