@@ -1,10 +1,8 @@
-import 'dotenv/config';
 import app from './app.js';
+import { env } from './config/env.js';
 
-const port = Number(process.env.PORT) || 5000;
-
-app.listen(port, () => {
-  console.log(`EcoCollect API listening on http://localhost:${port}`);
+app.listen(env.PORT, () => {
+  console.log(`EcoCollect API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
 export default app;
