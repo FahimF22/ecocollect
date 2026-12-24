@@ -11,6 +11,15 @@ import {
 import { api } from "@/lib/api";
 import type { Area } from "@/types";
 
+/** Active service areas from the public API, cached for every picker on the page. */
+export function useActiveAreas() {
+  return useQuery({
+    queryKey: ["areas", "active"],
+    queryFn: () => api<Area[]>("/areas", { auth: false }).then((res) => res.data),
+    staleTime: 60_000,
+  });
+}
+
 /** Select value for "no area"; Radix Select does not allow an empty string. */
 export const NO_AREA = "none";
 
@@ -31,11 +40,7 @@ export function AreaSelect({
   invalid,
   emptyLabel = "No specific area",
 }: AreaSelectProps) {
-  const areas = useQuery({
-    queryKey: ["areas", "active"],
-    queryFn: () => api<Area[]>("/areas", { auth: false }).then((res) => res.data),
-    staleTime: 60_000,
-  });
+  const areas = useActiveAreas();
 
   return (
     <Select value={value} onValueChange={onChange}>
