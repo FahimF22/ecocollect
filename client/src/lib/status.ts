@@ -15,9 +15,18 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 export const PAYMENT_STATUSES = ["UNPAID", "PENDING", "PAID", "FAILED"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
-export type TransactionStatus = "PENDING" | "PAID" | "FAILED" | "CANCELLED" | "EXPIRED";
+/** One payment attempt. REFUNDED marks an accidental second payment that was given back. */
+export const TRANSACTION_STATUSES = [
+  "PAID",
+  "PENDING",
+  "FAILED",
+  "CANCELLED",
+  "EXPIRED",
+  "REFUNDED",
+] as const;
+export type TransactionStatus = (typeof TRANSACTION_STATUSES)[number];
 
-type Tone = "neutral" | "info" | "progress" | "warning" | "success" | "danger" | "muted";
+export type Tone = "neutral" | "info" | "progress" | "warning" | "success" | "danger" | "muted";
 
 export const TONE_CLASSES: Record<Tone, string> = {
   neutral: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-200",
@@ -66,6 +75,7 @@ export const TRANSACTION_STATUS_META: Record<TransactionStatus, { label: string;
   FAILED: { label: "Failed", tone: "danger" },
   CANCELLED: { label: "Cancelled", tone: "muted" },
   EXPIRED: { label: "Expired", tone: "muted" },
+  REFUNDED: { label: "Refunded", tone: "info" },
 };
 
 /** Statuses before collection: customers may cancel, admins may reject. */
