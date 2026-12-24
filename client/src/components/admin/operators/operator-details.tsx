@@ -149,7 +149,7 @@ export function OperatorDetails() {
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {operator ? (
           <div className="flex items-center gap-4">
-            <UserAvatar user={operator} className="size-14 text-lg" />
+            <UserAvatar user={operator} className="size-14" fallbackClassName="text-lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold sm:text-3xl">{operator.name}</h1>

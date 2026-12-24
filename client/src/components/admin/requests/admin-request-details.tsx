@@ -19,10 +19,10 @@ import { RejectRequestDialog } from "@/components/admin/requests/reject-request-
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { QueryError } from "@/components/dashboard/query-error";
+import { SectionCard } from "@/components/dashboard/section-card";
 import { PaymentStatusBadge, RequestStatusBadge } from "@/components/dashboard/status-badge";
 import {
   CollectionCard,
-  DetailCard,
   ItemsCard,
   PaymentsCard,
   PersonCard,
@@ -69,7 +69,7 @@ function AdminNotesCard({ request }: { request: PickupRequest }) {
   });
 
   return (
-    <DetailCard title="Admin notes" description="Only admins can see these">
+    <SectionCard title="Admin notes" description="Only admins can see these">
       <div className="space-y-3">
         <Textarea
           value={notes}
@@ -93,7 +93,7 @@ function AdminNotesCard({ request }: { request: PickupRequest }) {
           </Button>
         </div>
       </div>
-    </DetailCard>
+    </SectionCard>
   );
 }
 

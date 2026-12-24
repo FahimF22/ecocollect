@@ -25,7 +25,7 @@ import { showFormError } from "@/lib/forms";
 import { generatePassword } from "@/lib/password-generator";
 import { normalizePhone } from "@/lib/validations/auth";
 import type { AdminOperator } from "@/types/admin";
-import { AreaSelect } from "./area-select";
+import { AreaSelect } from "@/components/forms/area-select";
 import { createOperatorSchema, NO_AREA, type CreateOperatorInput } from "./operator-schemas";
 
 const EMPTY: CreateOperatorInput = { name: "", email: "", phone: "", area: NO_AREA, password: "" };

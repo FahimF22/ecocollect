@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { emailSchema, nameSchema, passwordSchema, phoneSchema } from "@/lib/validations/auth";
 
-export const NO_AREA = "none";
+export { NO_AREA } from "@/components/forms/area-select";
 
 export const operatorDetailsSchema = z.object({
   name: nameSchema,

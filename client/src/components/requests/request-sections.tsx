@@ -11,39 +11,13 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { SectionCard } from "@/components/dashboard/section-card";
 import { TransactionStatusBadge } from "@/components/dashboard/status-badge";
 import { UserAvatar } from "@/components/site/user-menu";
 import { formatBDT, formatDate, formatDateTime, formatKg } from "@/lib/format";
 import { REQUEST_STATUS_META, TONE_BAR } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import type { PaymentRecord, PickupRequest, TimelineEntry, UserRef } from "@/types/admin";
-
-export function DetailCard({
-  title,
-  description,
-  action,
-  children,
-  className,
-}: {
-  title: string;
-  description?: ReactNode;
-  action?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section className={cn("rounded-xl border bg-card", className)}>
-      <div className="flex items-start justify-between gap-3 border-b px-5 py-4">
-        <div>
-          <h2 className="font-heading text-lg font-semibold">{title}</h2>
-          {description && <p className="text-sm text-muted-foreground">{description}</p>}
-        </div>
-        {action}
-      </div>
-      <div className="p-5">{children}</div>
-    </section>
-  );
-}
 
 function Row({
   icon: Icon,
@@ -72,7 +46,7 @@ export function ItemsCard({ request }: { request: PickupRequest }) {
   const pending =
     request.status === "REJECTED" || request.status === "CANCELLED" ? "—" : "After collection";
   return (
-    <DetailCard
+    <SectionCard
       title="Waste details"
       description={`${request.items.length} ${request.items.length === 1 ? "category" : "categories"} · prices saved when the request was submitted`}
     >
@@ -181,14 +155,14 @@ export function ItemsCard({ request }: { request: PickupRequest }) {
           </>
         )}
       </dl>
-    </DetailCard>
+    </SectionCard>
   );
 }
 
 export function PickupCard({ request }: { request: PickupRequest }) {
   const { pickup, schedule } = request;
   return (
-    <DetailCard title="Pickup">
+    <SectionCard title="Pickup">
       <div className="space-y-4">
         <Row icon={MapPin} label="Address">
           {pickup.address}
@@ -212,7 +186,7 @@ export function PickupCard({ request }: { request: PickupRequest }) {
           </Row>
         )}
       </div>
-    </DetailCard>
+    </SectionCard>
   );
 }
 
@@ -226,7 +200,7 @@ export function PersonCard({
   empty?: string;
 }) {
   return (
-    <DetailCard title={title}>
+    <SectionCard title={title}>
       {person ? (
         <div className="space-y-4">
           <div className="flex items-center gap-3">
@@ -261,7 +235,7 @@ export function PersonCard({
       ) : (
         <p className="text-sm text-muted-foreground">{empty ?? "Not assigned yet"}</p>
       )}
-    </DetailCard>
+    </SectionCard>
   );
 }
 
@@ -269,7 +243,10 @@ export function CollectionCard({ request }: { request: PickupRequest }) {
   const details = request.collectionDetails;
   if (!details?.collectedAt) return null;
   return (
-    <DetailCard title="Collection" description={`Collected ${formatDateTime(details.collectedAt)}`}>
+    <SectionCard
+      title="Collection"
+      description={`Collected ${formatDateTime(details.collectedAt)}`}
+    >
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
         {details.proofImage && (
           <a
@@ -292,13 +269,13 @@ export function CollectionCard({ request }: { request: PickupRequest }) {
           <p>{details.notes || "No notes"}</p>
         </div>
       </div>
-    </DetailCard>
+    </SectionCard>
   );
 }
 
 export function PaymentsCard({ payments }: { payments: PaymentRecord[] | undefined }) {
   return (
-    <DetailCard title="Payments" description="Every payment attempt for this request">
+    <SectionCard title="Payments" description="Every payment attempt for this request">
       {!payments?.length ? (
         <p className="text-sm text-muted-foreground">No payment attempts yet.</p>
       ) : (
@@ -333,7 +310,7 @@ export function PaymentsCard({ payments }: { payments: PaymentRecord[] | undefin
           ))}
         </ul>
       )}
-    </DetailCard>
+    </SectionCard>
   );
 }
 
@@ -347,7 +324,7 @@ const ROLE_NAME: Record<NonNullable<TimelineEntry["byRole"]>, string> = {
 export function TimelineCard({ timeline }: { timeline: TimelineEntry[] }) {
   const entries = [...timeline].reverse();
   return (
-    <DetailCard title="Status timeline">
+    <SectionCard title="Status timeline">
       <ol className="relative space-y-5">
         {entries.map((entry, index) => {
           const meta = REQUEST_STATUS_META[entry.status];
@@ -385,7 +362,7 @@ export function TimelineCard({ timeline }: { timeline: TimelineEntry[] }) {
           );
         })}
       </ol>
-    </DetailCard>
+    </SectionCard>
   );
 }
 

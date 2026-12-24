@@ -10,17 +10,27 @@ import {
 } from "@/components/ui/select";
 import { api } from "@/lib/api";
 import type { Area } from "@/types";
-import { NO_AREA } from "./operator-schemas";
+
+/** Select value for "no area"; Radix Select does not allow an empty string. */
+export const NO_AREA = "none";
 
 interface AreaSelectProps {
   id?: string;
   value: string;
   onChange: (value: string) => void;
   invalid?: boolean;
+  /** Label of the "no area" option; pass null to require an area. */
+  emptyLabel?: string | null;
 }
 
-/** Active service areas (operators can only be assigned to active ones). */
-export function AreaSelect({ id, value, onChange, invalid }: AreaSelectProps) {
+/** Active service areas only: inactive ones cannot be assigned or chosen. */
+export function AreaSelect({
+  id,
+  value,
+  onChange,
+  invalid,
+  emptyLabel = "No specific area",
+}: AreaSelectProps) {
   const areas = useQuery({
     queryKey: ["areas", "active"],
     queryFn: () => api<Area[]>("/areas", { auth: false }).then((res) => res.data),
@@ -30,10 +40,10 @@ export function AreaSelect({ id, value, onChange, invalid }: AreaSelectProps) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} aria-invalid={invalid} className="w-full">
-        <SelectValue placeholder="Choose an area" />
+        <SelectValue placeholder={areas.isPending ? "Loading areas…" : "Choose an area"} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={NO_AREA}>No specific area</SelectItem>
+        {emptyLabel !== null && <SelectItem value={NO_AREA}>{emptyLabel}</SelectItem>}
         {(areas.data ?? []).map((area) => (
           <SelectItem key={area._id} value={area._id}>
             {area.name}, {area.city}

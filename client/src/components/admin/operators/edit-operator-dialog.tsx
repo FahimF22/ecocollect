@@ -22,7 +22,7 @@ import { api } from "@/lib/api";
 import { showFormError } from "@/lib/forms";
 import { normalizePhone } from "@/lib/validations/auth";
 import type { AdminOperator } from "@/types/admin";
-import { AreaSelect } from "./area-select";
+import { AreaSelect } from "@/components/forms/area-select";
 import { NO_AREA, operatorDetailsSchema, type OperatorDetailsInput } from "./operator-schemas";
 
 const toValues = (operator: AdminOperator): OperatorDetailsInput => ({
