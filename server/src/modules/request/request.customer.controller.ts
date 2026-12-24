@@ -25,6 +25,11 @@ export const statusCounts: RequestHandler = async (req, res) => {
   sendResponse(res, { message: 'Status counts fetched', data: counts });
 };
 
+export const summary: RequestHandler = async (req, res) => {
+  const data = await customerService.customerSummary(req.user!._id);
+  sendResponse(res, { message: 'Dashboard summary fetched', data });
+};
+
 export const getMine: RequestHandler = async (req, res) => {
   const { id } = idParams.parse(req.params);
   const request = await customerService.getMyRequest(req.user!._id, id);

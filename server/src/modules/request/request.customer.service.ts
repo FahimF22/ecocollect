@@ -147,6 +147,48 @@ export const listMyRequests = (customerId: Types.ObjectId, query: ListRequestsQu
 export const myStatusCounts = (customerId: Types.ObjectId) =>
   countByStatus({ customer: customerId });
 
+/** Numbers for the customer dashboard, from real aggregations over their own data. */
+export async function customerSummary(customerId: Types.ObjectId) {
+  const [counts, waste, paid, recent] = await Promise.all([
+    countByStatus({ customer: customerId }),
+    CollectionRequest.aggregate<{ collectedKg: number; recycledKg: number; pickups: number }>([
+      { $match: { customer: customerId, totalActualWeight: { $ne: null } } },
+      {
+        $group: {
+          _id: null,
+          collectedKg: { $sum: '$totalActualWeight' },
+          recycledKg: { $sum: { $ifNull: ['$totalRecyclableWeight', 0] } },
+          pickups: { $sum: 1 },
+        },
+      },
+    ]),
+    Payment.aggregate<{ totalPaid: number; payments: number }>([
+      { $match: { customer: customerId, status: 'PAID' } },
+      { $group: { _id: null, totalPaid: { $sum: '$amount' }, payments: { $sum: 1 } } },
+    ]),
+    findRequests(
+      { page: 1, limit: 5, sortBy: 'createdAt', sortOrder: 'desc' } as ListRequestsQuery,
+      { customer: customerId },
+    ),
+  ]);
+
+  return {
+    totalRequests: counts.ALL ?? 0,
+    // Waiting on us: not yet approved, or approved but not yet scheduled.
+    pending: (counts.REQUESTED ?? 0) + (counts.APPROVED ?? 0),
+    scheduled: counts.SCHEDULED ?? 0,
+    completed: counts.COMPLETED ?? 0,
+    awaitingPayment: counts.AWAITING_PAYMENT ?? 0,
+    collectedKg: round2(waste[0]?.collectedKg ?? 0),
+    recycledKg: round2(waste[0]?.recycledKg ?? 0),
+    collectedPickups: waste[0]?.pickups ?? 0,
+    totalPaid: round2(paid[0]?.totalPaid ?? 0),
+    payments: paid[0]?.payments ?? 0,
+    statusCounts: counts,
+    recent: recent.requests,
+  };
+}
+
 /** A customer's own request. Anyone else's looks like it doesn't exist. */
 export async function getMyRequest(customerId: Types.ObjectId, id: string) {
   const request = await CollectionRequest.findOne({ _id: id, customer: customerId })
