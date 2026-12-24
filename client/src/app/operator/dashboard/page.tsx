@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { SessionCheck } from "@/components/dashboard/session-check";
+import { OperatorOverview } from "@/components/operator/operator-overview";
 
 export const metadata: Metadata = { title: "Operator dashboard" };
 
 export default function OperatorDashboardPage() {
-  return <SessionCheck title="Operator dashboard" />;
+  return <OperatorOverview />;
 }

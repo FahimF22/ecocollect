@@ -1,12 +1,11 @@
-import { Clock } from "lucide-react";
 import type { Control } from "react-hook-form";
 import { AreaSelect } from "@/components/forms/area-select";
 import { FormField } from "@/components/forms/form-field";
+import { TimeSlotPicker } from "@/components/forms/time-slot-picker";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { REQUEST_RULES, TIME_SLOTS } from "@/lib/config";
+import { REQUEST_RULES } from "@/lib/config";
 import { dhakaDateFromToday } from "@/lib/dates";
-import { cn } from "@/lib/utils";
 import type { RequestPickupInput } from "./schema";
 
 /** Step 3: where and when to collect, and how to reach the customer. */
@@ -72,36 +71,13 @@ export function StepPickup({ control }: { control: Control<RequestPickupInput> }
 
       <FormField control={control} name="timeSlot" label="Time slot">
         {({ value, onChange, onBlur, id, "aria-invalid": invalid }) => (
-          <div
+          <TimeSlotPicker
             id={id}
-            role="radiogroup"
-            aria-invalid={invalid}
-            className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
-          >
-            {TIME_SLOTS.map((slot) => {
-              const on = value === slot;
-              return (
-                <button
-                  key={slot}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => onChange(slot)}
-                  onBlur={onBlur}
-                  className={cn(
-                    "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2.5 text-sm font-medium tabular-nums transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                    on
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "bg-card hover:border-primary/40 hover:bg-secondary/40",
-                    invalid && !on && "border-destructive/50",
-                  )}
-                >
-                  <Clock className="size-3.5 opacity-70" />
-                  {slot}
-                </button>
-              );
-            })}
-          </div>
+            value={value}
+            onChange={onChange}
+            onBlur={onBlur}
+            invalid={invalid}
+          />
         )}
       </FormField>
 

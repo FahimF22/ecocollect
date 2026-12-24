@@ -190,3 +190,27 @@ export interface CustomerSummary {
   statusCounts: StatusCounts;
   recent: PickupRequest[];
 }
+
+/** GET /api/operator/requests/summary: the operator dashboard numbers. */
+export interface OperatorSummary {
+  totalAssigned: number;
+  newAssigned: number;
+  scheduled: number;
+  collected: number;
+  toProcess: number;
+  completed: number;
+  collectedKg: number;
+  recycledKg: number;
+  nonRecycledKg: number;
+  statusCounts: StatusCounts;
+  monthly: { month: string; pickups: number; weightKg: number }[];
+  upcoming: PickupRequest[];
+}
+
+/** An active recycling center an operator can send a category to. */
+export interface CenterOption {
+  _id: string;
+  name: string;
+  address?: string;
+  area?: AreaRef | null;
+}

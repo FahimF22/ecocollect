@@ -87,7 +87,7 @@ export const listRequestsQuery = paginationQuery.extend({
   from: dateOnly.optional(),
   to: dateOnly.optional(),
   sortBy: z
-    .enum(['createdAt', 'preferredDate', 'estimatedFee', 'finalFee', 'requestNo'])
+    .enum(['createdAt', 'preferredDate', 'scheduledDate', 'estimatedFee', 'finalFee', 'requestNo'])
     .default('createdAt'),
 });
 
@@ -110,5 +110,50 @@ export const adminNotesSchema = z.object({
   adminNotes: z.string().trim().max(1000, 'Notes must be at most 1000 characters'),
 });
 
+/** Operator confirms (or moves) the pickup day and window. */
+export const scheduleRequestSchema = z.object({
+  date: dateOnly,
+  timeSlot: z.enum(TIME_SLOTS, { error: 'Choose a pickup time slot' }),
+  note: optionalText(300),
+});
+
+const measuredWeight = z
+  .number({ error: 'Enter the weight in kg' })
+  .min(0, 'Weight cannot be negative')
+  .max(REQUEST_RULES.maxItemWeightKg, `Weight must be at most ${REQUEST_RULES.maxItemWeightKg} kg`)
+  .transform(round2);
+
+/** Operator records what was actually collected. */
+export const collectRequestSchema = z
+  .object({
+    items: z
+      .array(z.object({ itemId: objectId, actualWeight: measuredWeight }), {
+        error: 'Enter the actual weight for each category',
+      })
+      .min(1, 'Enter the actual weight for each category'),
+    proofImage: z.url({ error: 'Upload a photo of the collected waste' }),
+    notes: optionalText(1000),
+    collectedAt: z.iso
+      .datetime({ offset: true, error: 'Enter a valid collection time' })
+      .optional(),
+  })
+  .refine(({ items }) => items.reduce((sum, item) => sum + item.actualWeight, 0) > 0, {
+    path: ['items'],
+    message: 'The total collected weight must be more than 0 kg',
+  });
+
+/** Operator records the recycling outcome of one category after payment. */
+export const processItemSchema = z.object({
+  recyclableWeight: measuredWeight,
+  nonRecyclableWeight: measuredWeight,
+  recyclingCenter: objectId.nullable().optional(),
+  notes: optionalText(500),
+});
+
+export const itemParams = z.object({ id: objectId, itemId: objectId });
+
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;
 export type ListRequestsQuery = z.infer<typeof listRequestsQuery>;
+export type ScheduleRequestInput = z.infer<typeof scheduleRequestSchema>;
+export type CollectRequestInput = z.infer<typeof collectRequestSchema>;
+export type ProcessItemInput = z.infer<typeof processItemSchema>;
