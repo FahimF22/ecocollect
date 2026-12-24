@@ -48,11 +48,56 @@ The server validates these at startup and exits with a clear message if a requir
 | `npm run typecheck`               | TypeScript type check         |
 | `npm run format` / `format:check` | Prettier                      |
 
+## Project structure
+
+```
+src/
+├── app.ts                 Express app: security headers, CORS, JSON, routes, error handling
+├── index.ts               Connects to MongoDB, then starts listening
+├── config/                Environment validation (zod) and the MongoDB connection
+├── constants/             Roles, request/payment statuses, time slots
+├── middlewares/           authenticate, authorize, ensureDb, notFound, errorHandler
+├── modules/<feature>/     One folder per feature: model, validation, service, controller, routes
+│   ├── user/              Users created by Better Auth (collection `user`)
+│   ├── category/          Waste categories with price per kg and price history
+│   ├── area/              Service areas
+│   ├── recyclingCenter/   Recycling centers
+│   ├── request/           Collection requests and the status workflow
+│   ├── payment/           Payment attempts (Stripe)
+│   └── notification/      In-app notifications
+├── routes/                Mounts every module under /api
+└── utils/                 ApiError, response helpers, shared zod schemas, ownership checks
+```
+
+## Authentication and roles
+
+1. The user signs in on the client, where Better Auth runs (email/password or Google).
+2. The client asks Better Auth for a short-lived JWT and sends it as `Authorization: Bearer <token>`.
+3. `authenticate` verifies the signature against `${AUTH_URL}/api/auth/jwks` and checks the issuer and audience. It then reloads the user from MongoDB, so role changes and deactivated accounts take effect immediately.
+4. `authorize('admin')`, `authorize('operator')` and so on restrict a route to certain roles. Services also check ownership: customers only see their own requests, and operators only see requests assigned to them.
+
+| Status | Meaning                                                       |
+| ------ | ------------------------------------------------------------- |
+| 401    | Missing, invalid or expired token                             |
+| 403    | Signed in, but the role is not allowed or account is inactive |
+| 404    | Record does not exist or belongs to someone else              |
+
+## Request workflow
+
+```
+REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED
+     └──────────┴───────────┴──→ REJECTED (admin) / CANCELLED (customer, before collection)
+```
+
+The payment status (`UNPAID`, `PENDING`, `PAID`, `FAILED`) is stored separately from the request status. Every allowed move is defined in `modules/request/request.workflow.ts`, and each one is recorded in the request's timeline.
+
 ## API response format
 
 Every response uses the same shape:
 
 ```json
-{ "success": true, "message": "OK", "data": {} }
+{ "success": true, "message": "OK", "data": {}, "meta": { "page": 1, "limit": 10, "total": 42, "totalPages": 5 } }
 { "success": false, "message": "Validation failed", "errors": [{ "field": "email", "message": "Invalid email" }] }
 ```
+
+`meta` is only present on paginated lists.
