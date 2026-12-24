@@ -38,3 +38,18 @@ export interface AppNotification {
   isRead: boolean;
   createdAt: string;
 }
+
+/** The signed-in user's own profile (GET /api/users/me). */
+export interface Profile {
+  _id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  image?: string | null;
+  role: Role;
+  phone?: string;
+  address?: string;
+  area?: (Area & { isActive: boolean }) | null;
+  isActive: boolean;
+  createdAt: string;
+}
