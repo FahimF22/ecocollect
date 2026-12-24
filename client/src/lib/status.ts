@@ -30,6 +30,17 @@ export const TONE_CLASSES: Record<Tone, string> = {
   muted: "bg-muted text-muted-foreground ring-border",
 };
 
+/** Solid colours for bars and dots that represent a status. */
+export const TONE_BAR: Record<Tone, string> = {
+  neutral: "bg-slate-400",
+  info: "bg-sky-500",
+  progress: "bg-indigo-500",
+  warning: "bg-amber-500",
+  success: "bg-emerald-500",
+  danger: "bg-red-500",
+  muted: "bg-slate-300",
+};
+
 export const REQUEST_STATUS_META: Record<RequestStatus, { label: string; tone: Tone }> = {
   REQUESTED: { label: "Requested", tone: "neutral" },
   APPROVED: { label: "Approved", tone: "info" },
