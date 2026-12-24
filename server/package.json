@@ -18,7 +18,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "seed": "tsx src/seed/index.ts"
+    "seed": "tsx src/seed/index.ts",
+    "seed:demo": "tsx src/seed/demo.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
