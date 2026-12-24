@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { env } from '../config/env.js';
 import { getDbStatus } from '../config/db.js';
 import { ensureDb } from '../middlewares/ensureDb.js';
+import adminRoutes from './admin.routes.js';
 import areaRoutes from '../modules/area/area.routes.js';
 import categoryRoutes from '../modules/category/category.routes.js';
 import statsRoutes from '../modules/stats/stats.routes.js';
@@ -35,5 +36,6 @@ router.use('/categories', categoryRoutes);
 router.use('/areas', areaRoutes);
 router.use('/stats', statsRoutes);
 router.use('/uploads', uploadRoutes);
+router.use('/admin', adminRoutes);
 
 export default router;

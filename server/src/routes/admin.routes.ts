@@ -1,0 +1,15 @@
+import { Router } from 'express';
+import { authenticate, authorize } from '../middlewares/auth.js';
+import { adminCategoryRoutes } from '../modules/category/category.routes.js';
+
+/**
+ * Everything under /api/admin requires a valid token from an active admin.
+ * The check runs once here, before any admin route.
+ */
+const router = Router();
+
+router.use(authenticate, authorize('admin'));
+
+router.use('/categories', adminCategoryRoutes);
+
+export default router;
