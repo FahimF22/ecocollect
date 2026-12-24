@@ -1,5 +1,6 @@
 import {
   BadgeDollarSign,
+  Bot,
   ClipboardList,
   CreditCard,
   Factory,
@@ -37,6 +38,7 @@ export const DASHBOARD_NAV: Record<Role, NavGroup[]> = {
         { label: "Request pickup", href: "/dashboard/request-pickup", icon: PackagePlus },
         { label: "My requests", href: "/dashboard/requests", icon: ClipboardList },
         { label: "Payments", href: "/dashboard/payments", icon: CreditCard },
+        { label: "EcoBot assistant", href: "/dashboard/assistant", icon: Bot },
       ],
     },
     {

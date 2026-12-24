@@ -128,7 +128,7 @@ export async function Footer() {
       </div>
 
       <div className="border-t border-sidebar-border">
-        <div className="container-page flex flex-col items-center justify-between gap-3 py-5 text-sm text-sidebar-foreground/60 sm:flex-row">
+        <div className="container-page flex flex-col items-center justify-between gap-3 pt-5 pb-24 text-sm text-sidebar-foreground/60 sm:flex-row sm:pb-5">
           <p>© {new Date().getFullYear()} EcoCollect. All rights reserved.</p>
           <ul className="flex gap-6">
             <li>
