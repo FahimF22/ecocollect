@@ -53,12 +53,8 @@ async function verifyToken(token: string) {
   }
 }
 
-/**
- * Require a valid `Authorization: Bearer <jwt>` header. The user is re-read from the
- * database on every request so role changes and deactivation apply immediately.
- */
-export const authenticate: RequestHandler = async (req, _res, next) => {
-  const header = req.headers.authorization;
+/** Read the bearer token, verify it, and load the user it belongs to. */
+async function resolveUser(header: string | undefined): Promise<AuthUser> {
   if (!header?.startsWith('Bearer ')) throw ApiError.unauthorized();
 
   const token = header.slice('Bearer '.length).trim();
@@ -78,7 +74,7 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     throw ApiError.forbidden('Your account has been deactivated. Please contact support.');
   }
 
-  req.user = {
+  return {
     id: user._id.toString(),
     _id: user._id,
     name: user.name,
@@ -88,6 +84,29 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
     image: user.image,
     area: user.area,
   };
+}
+
+/**
+ * Require a valid `Authorization: Bearer <jwt>` header. The user is re-read from the
+ * database on every request so role changes and deactivation apply immediately.
+ */
+export const authenticate: RequestHandler = async (req, _res, next) => {
+  req.user = await resolveUser(req.headers.authorization);
+  next();
+};
+
+/**
+ * For endpoints open to everyone that can do a little more for a signed-in user:
+ * attach the user when the token is valid, and carry on as a guest otherwise.
+ */
+export const optionalAuthenticate: RequestHandler = async (req, _res, next) => {
+  if (req.headers.authorization) {
+    try {
+      req.user = await resolveUser(req.headers.authorization);
+    } catch {
+      req.user = undefined;
+    }
+  }
   next();
 };
 
