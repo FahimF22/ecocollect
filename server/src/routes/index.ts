@@ -2,6 +2,9 @@ import { Router } from 'express';
 import { env } from '../config/env.js';
 import { getDbStatus } from '../config/db.js';
 import { ensureDb } from '../middlewares/ensureDb.js';
+import areaRoutes from '../modules/area/area.routes.js';
+import categoryRoutes from '../modules/category/category.routes.js';
+import statsRoutes from '../modules/stats/stats.routes.js';
 import userRoutes from '../modules/user/user.routes.js';
 
 const router = Router();
@@ -27,5 +30,8 @@ router.get('/health', (_req, res) => {
 router.use(ensureDb);
 
 router.use('/users', userRoutes);
+router.use('/categories', categoryRoutes);
+router.use('/areas', areaRoutes);
+router.use('/stats', statsRoutes);
 
 export default router;
