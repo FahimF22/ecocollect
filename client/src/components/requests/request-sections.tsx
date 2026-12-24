@@ -13,6 +13,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { SectionCard } from "@/components/dashboard/section-card";
 import { TransactionStatusBadge } from "@/components/dashboard/status-badge";
+import { methodLabel, paymentDate } from "@/components/payments/payment-format";
 import { UserAvatar } from "@/components/site/user-menu";
 import { formatBDT, formatDate, formatDateTime, formatKg } from "@/lib/format";
 import { REQUEST_STATUS_META, TONE_BAR } from "@/lib/status";
@@ -288,9 +289,13 @@ export function PaymentsCard({ payments }: { payments: PaymentRecord[] | undefin
               <div className="min-w-0">
                 <p className="font-semibold tabular-nums">{formatBDT(payment.amount)}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {payment.transactionId ? `Txn ${payment.transactionId}` : "No transaction yet"} ·{" "}
-                  {formatDateTime(payment.paidAt ?? payment.createdAt)}
+                  {methodLabel(payment)} ·{" "}
+                  {payment.transactionId ? payment.transactionId : "No transaction yet"} ·{" "}
+                  {formatDateTime(paymentDate(payment))}
                 </p>
+                {payment.failureReason && (
+                  <p className="text-xs text-muted-foreground">{payment.failureReason}</p>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <TransactionStatusBadge status={payment.status} />

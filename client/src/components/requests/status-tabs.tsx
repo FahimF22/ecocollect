@@ -1,23 +1,30 @@
 "use client";
 
-import { REQUEST_STATUS_META, type RequestStatus } from "@/lib/status";
+import { REQUEST_STATUS_META } from "@/lib/status";
 import { cn } from "@/lib/utils";
-import type { StatusCounts } from "@/types/admin";
 
-interface StatusTabsProps {
+interface StatusTabsProps<S extends string> {
   value: string;
   onChange: (value: string) => void;
-  counts?: StatusCounts;
-  statuses: readonly RequestStatus[];
+  counts?: Partial<Record<S | "ALL", number>>;
+  statuses: readonly S[];
+  /** Labels for the statuses; request statuses by default. */
+  meta?: Record<S, { label: string }>;
 }
 
 /** Horizontal status filter with counts; scrolls sideways on narrow screens. */
-export function StatusTabs({ value, onChange, counts, statuses }: StatusTabsProps) {
+export function StatusTabs<S extends string>({
+  value,
+  onChange,
+  counts,
+  statuses,
+  meta = REQUEST_STATUS_META as Record<S, { label: string }>,
+}: StatusTabsProps<S>) {
   const tabs = [
     { value: "all", label: "All", count: counts?.ALL },
     ...statuses.map((status) => ({
       value: status,
-      label: REQUEST_STATUS_META[status].label,
+      label: meta[status].label,
       count: counts?.[status],
     })),
   ];

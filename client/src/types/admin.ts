@@ -126,12 +126,55 @@ export interface PaymentRecord {
   amount: number;
   currency: string;
   method: string;
+  cardBrand?: string;
+  cardLast4?: string;
   status: TransactionStatus;
   transactionId?: string;
   paidAt?: string;
+  refundedAt?: string;
   receiptUrl?: string;
   failureReason?: string;
   createdAt: string;
+}
+
+/** A row of the payment history (the customer is populated for admins). */
+export interface PaymentListItem extends PaymentRecord {
+  requestNo: string;
+  request: string;
+  customer: { _id: string; name: string; email: string } | string;
+}
+
+/** One payment with the request it paid for (View Details). */
+export interface PaymentDetails extends Omit<PaymentListItem, "request" | "customer"> {
+  provider: string;
+  stripeSessionId: string;
+  expiresAt?: string;
+  refundId?: string;
+  updatedAt: string;
+  customer: { _id: string; name: string; email: string; phone?: string };
+  request: {
+    _id: string;
+    requestNo: string;
+    status: RequestStatus;
+    paymentStatus: PaymentStatus;
+    finalFee?: number;
+    totalActualWeight?: number;
+    items: { categoryName: string; unitPrice: number; actualWeight?: number }[];
+    pickup: { address: string; areaName: string };
+    collectionDetails?: { collectedAt?: string };
+    operator?: UserRef | null;
+  } | null;
+}
+
+export interface PaymentSummary {
+  counts: Partial<Record<TransactionStatus | "ALL", number>>;
+  totalPaid: number;
+}
+
+export interface CheckoutStart {
+  paymentId: string;
+  url: string;
+  reused: boolean;
 }
 
 export interface PickupRequest {

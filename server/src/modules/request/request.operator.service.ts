@@ -2,6 +2,7 @@ import type { Types } from 'mongoose';
 import { isOwnImageUrl } from '../../config/cloudinary.js';
 import type { AuthUser } from '../../middlewares/auth.js';
 import { ApiError } from '../../utils/ApiError.js';
+import { taka } from '../../utils/money.js';
 import {
   dhakaDateFromToday,
   formatDhakaDate,
@@ -26,7 +27,6 @@ const fieldError = (field: string, message: string) =>
   ApiError.badRequest('Validation failed', [{ field, message }]);
 
 const kg = (value: number) => `${round2(value)} kg`;
-const taka = (value: number) => `৳${round2(value).toLocaleString('en-IN')}`;
 
 /** Operators only ever see requests currently assigned to them. */
 const assignedTo = (operatorId: Types.ObjectId) => ({ operator: operatorId });
