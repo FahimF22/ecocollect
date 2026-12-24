@@ -111,6 +111,9 @@ const collectionRequestSchema = new Schema(
     completedAt: { type: Date },
 
     timeline: { type: [timelineEntrySchema], default: [] },
+
+    /** Short lock while a Stripe Checkout page is being opened for this request. */
+    checkoutLockedUntil: { type: Date, select: false },
   },
   {
     timestamps: true,

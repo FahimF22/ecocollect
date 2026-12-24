@@ -11,7 +11,7 @@ const paymentSchema = new Schema(
       index: true,
     },
     requestNo: { type: String, required: true },
-    customer: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    customer: { type: Schema.Types.ObjectId, ref: 'User', required: true },
 
     /** Amount in BDT, copied from the request's final fee when checkout starts. */
     amount: { type: Number, required: true, min: 0 },
@@ -20,13 +20,22 @@ const paymentSchema = new Schema(
     method: { type: String, default: 'card' },
 
     stripeSessionId: { type: String, required: true, unique: true },
+    /** Hosted Checkout page, reused while the session is still open. */
+    checkoutUrl: { type: String },
+    expiresAt: { type: Date },
     /** Stripe PaymentIntent id, shown to users as the transaction id. */
-    transactionId: { type: String },
+    transactionId: { type: String, index: true },
 
     status: { type: String, enum: TRANSACTION_STATUSES, default: 'PENDING', index: true },
     paidAt: { type: Date },
     failureReason: { type: String },
     receiptUrl: { type: String },
+    cardBrand: { type: String },
+    cardLast4: { type: String },
+
+    // Set only when a duplicate payment for an already paid request was refunded
+    refundId: { type: String },
+    refundedAt: { type: Date },
   },
   { timestamps: true },
 );
@@ -40,6 +49,9 @@ paymentSchema.index(
     name: 'one_paid_payment_per_request',
   },
 );
+
+// A customer's payment history, newest first.
+paymentSchema.index({ customer: 1, createdAt: -1 });
 
 export type PaymentDoc = InferSchemaType<typeof paymentSchema>;
 export type PaymentDocument = HydratedDocument<PaymentDoc>;

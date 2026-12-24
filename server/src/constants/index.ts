@@ -19,8 +19,18 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 export const PAYMENT_STATUSES = ['UNPAID', 'PENDING', 'PAID', 'FAILED'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
-/** Status of a single payment attempt (one request can have several attempts). */
-export const TRANSACTION_STATUSES = ['PENDING', 'PAID', 'FAILED', 'CANCELLED', 'EXPIRED'] as const;
+/**
+ * Status of a single payment attempt (one request can have several attempts).
+ * REFUNDED is only used for an accidental second payment of an already paid request.
+ */
+export const TRANSACTION_STATUSES = [
+  'PENDING',
+  'PAID',
+  'FAILED',
+  'CANCELLED',
+  'EXPIRED',
+  'REFUNDED',
+] as const;
 export type TransactionStatus = (typeof TRANSACTION_STATUSES)[number];
 
 /** Recycling processing status of one category inside a request. */

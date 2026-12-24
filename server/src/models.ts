@@ -8,4 +8,5 @@ export { Area } from './modules/area/area.model.js';
 export { RecyclingCenter } from './modules/recyclingCenter/recyclingCenter.model.js';
 export { CollectionRequest } from './modules/request/request.model.js';
 export { Payment } from './modules/payment/payment.model.js';
+export { StripeEvent } from './modules/payment/stripeEvent.model.js';
 export { Notification } from './modules/notification/notification.model.js';
