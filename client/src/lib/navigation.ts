@@ -62,6 +62,7 @@ export const DASHBOARD_NAV: Record<Role, NavGroup[]> = {
       label: "Operations",
       items: [
         { label: "Requests", href: "/admin/requests", icon: ClipboardList },
+        { label: "Payments", href: "/admin/payments", icon: CreditCard },
         { label: "Operators", href: "/admin/operators", icon: Users },
       ],
     },
