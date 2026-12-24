@@ -1,0 +1,38 @@
+# ── Secrets & local notes ─────────────────────────────
+info.txt
+.env
+.env.*
+!.env.example
+
+# ── Assignment source material (not part of the codebase) ──
+*.mkv
+*.mp4
+Assignment-*.pdf
+
+# ── Dependencies ──────────────────────────────────────
+node_modules/
+
+# ── Build output ──────────────────────────────────────
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# ── Deployment ────────────────────────────────────────
+.vercel/
+
+# ── Logs ──────────────────────────────────────────────
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# ── OS / editor ───────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
