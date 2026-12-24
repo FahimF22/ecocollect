@@ -82,7 +82,7 @@ const collectionRequestSchema = new Schema(
       confirmedAt: { type: Date },
     },
 
-    collection: {
+    collectionDetails: {
       collectedAt: { type: Date },
       proofImage: { type: String },
       notes: { type: String, trim: true, maxlength: 1000 },
