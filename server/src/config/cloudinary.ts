@@ -71,6 +71,16 @@ export async function uploadImageFromUrl(url: string, folder: string, publicId: 
   return toUploadedImage(result);
 }
 
+/**
+ * True only for images stored in this app's Cloudinary account under the given
+ * folder, so clients can't attach arbitrary external URLs to records.
+ */
+export function isOwnImageUrl(url: string, folder: string) {
+  if (!env.CLOUDINARY_CLOUD_NAME) return false;
+  const prefix = `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/`;
+  return url.startsWith(prefix) && url.includes(`/${CLOUDINARY_ROOT}/${folder}/`);
+}
+
 /** Best-effort delete; a failure here must never break the main operation. */
 export async function deleteImage(publicId?: string | null) {
   if (!publicId || !isCloudinaryConfigured) return;

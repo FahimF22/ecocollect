@@ -5,6 +5,7 @@ import { ensureDb } from '../middlewares/ensureDb.js';
 import areaRoutes from '../modules/area/area.routes.js';
 import categoryRoutes from '../modules/category/category.routes.js';
 import statsRoutes from '../modules/stats/stats.routes.js';
+import uploadRoutes from '../modules/upload/upload.routes.js';
 import userRoutes from '../modules/user/user.routes.js';
 
 const router = Router();
@@ -33,5 +34,6 @@ router.use('/users', userRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/areas', areaRoutes);
 router.use('/stats', statsRoutes);
+router.use('/uploads', uploadRoutes);
 
 export default router;
