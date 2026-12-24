@@ -7,6 +7,7 @@ import areaRoutes from '../modules/area/area.routes.js';
 import categoryRoutes from '../modules/category/category.routes.js';
 import notificationRoutes from '../modules/notification/notification.routes.js';
 import recyclingCenterRoutes from '../modules/recyclingCenter/recyclingCenter.routes.js';
+import requestRoutes from '../modules/request/request.routes.js';
 import statsRoutes from '../modules/stats/stats.routes.js';
 import uploadRoutes from '../modules/upload/upload.routes.js';
 import userRoutes from '../modules/user/user.routes.js';
@@ -39,6 +40,7 @@ router.use('/areas', areaRoutes);
 router.use('/stats', statsRoutes);
 router.use('/recycling-centers', recyclingCenterRoutes);
 router.use('/uploads', uploadRoutes);
+router.use('/requests', requestRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/admin', adminRoutes);
 
