@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { getDbStatus } from '../config/db.js';
 import { ensureDb } from '../middlewares/ensureDb.js';
 import adminRoutes from './admin.routes.js';
+import aiRoutes from '../modules/ai/ai.routes.js';
 import areaRoutes from '../modules/area/area.routes.js';
 import categoryRoutes from '../modules/category/category.routes.js';
 import notificationRoutes from '../modules/notification/notification.routes.js';
@@ -46,5 +47,6 @@ router.use('/notifications', notificationRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/operator/requests', operatorRequestRoutes);
 router.use('/admin', adminRoutes);
+router.use('/ai', aiRoutes);
 
 export default router;
