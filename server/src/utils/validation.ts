@@ -83,3 +83,40 @@ export const activeFilter = (status: 'all' | 'active' | 'inactive') =>
 export const statusBody = z.object({
   isActive: z.boolean({ error: 'isActive must be true or false' }),
 });
+
+// ---------------------------------------------------------------------------
+// Account fields: the same rules as the registration form in the Next.js app.
+// ---------------------------------------------------------------------------
+
+export const personName = z
+  .string({ error: 'Full name is required' })
+  .trim()
+  .min(2, 'Name must be at least 2 characters')
+  .max(60, 'Name must be at most 60 characters')
+  .regex(
+    /^[\p{L}\p{M} .'-]+$/u,
+    'Name can only contain letters, spaces, dots, apostrophes and hyphens',
+  );
+
+export const emailAddress = z
+  .string({ error: 'Email is required' })
+  .trim()
+  .toLowerCase()
+  .max(120, 'Email is too long')
+  .pipe(z.email('Enter a valid email address'));
+
+/** Stored in one format: 01XXXXXXXXX. */
+export const mobilePhone = z
+  .string({ error: 'Phone number is required' })
+  .trim()
+  .transform((value) => value.replace(/[\s-]/g, '').replace(/^\+?88/, ''))
+  .pipe(
+    z.string().regex(/^01[3-9]\d{8}$/, 'Enter a valid Bangladeshi mobile number, e.g. 01712345678'),
+  );
+
+export const password = z
+  .string({ error: 'Password is required' })
+  .min(8, 'Password must be at least 8 characters')
+  .max(64, 'Password must be at most 64 characters')
+  .regex(/[A-Za-z]/, 'Password must contain at least one letter')
+  .regex(/\d/, 'Password must contain at least one number');
