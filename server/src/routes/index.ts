@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { env } from '../config/env.js';
 import { getDbStatus } from '../config/db.js';
 import { ensureDb } from '../middlewares/ensureDb.js';
+import userRoutes from '../modules/user/user.routes.js';
 
 const router = Router();
 
@@ -24,5 +25,7 @@ router.get('/health', (_req, res) => {
 
 // Every route below needs the database.
 router.use(ensureDb);
+
+router.use('/users', userRoutes);
 
 export default router;
