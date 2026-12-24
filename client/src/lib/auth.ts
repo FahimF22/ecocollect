@@ -79,13 +79,29 @@ export const auth = betterAuth({
 
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== "/sign-up/email") return;
+      if (ctx.path === "/sign-up/email") {
+        const result = signUpBodySchema.safeParse(ctx.body);
+        if (!result.success) {
+          throw new APIError("BAD_REQUEST", {
+            message: result.error.issues[0]?.message ?? "Invalid registration details",
+          });
+        }
+      }
 
-      const result = signUpBodySchema.safeParse(ctx.body);
-      if (!result.success) {
-        throw new APIError("BAD_REQUEST", {
-          message: result.error.issues[0]?.message ?? "Invalid registration details",
-        });
+      // New passwords follow the same rules as sign-up.
+      if (ctx.path === "/change-password") {
+        const result = passwordSchema.safeParse(ctx.body?.newPassword);
+        if (!result.success) {
+          throw new APIError("BAD_REQUEST", {
+            message: result.error.issues[0]?.message ?? "Invalid new password",
+          });
+        }
+      }
+
+      // Profile changes go through the Express API (PATCH /api/users/me), which
+      // validates every field; Better Auth's own update route is not used.
+      if (ctx.path === "/update-user") {
+        throw new APIError("FORBIDDEN", { message: "Update your details from your profile page" });
       }
     }),
   },

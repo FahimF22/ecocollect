@@ -112,7 +112,12 @@ const collectionRequestSchema = new Schema(
 
     timeline: { type: [timelineEntrySchema], default: [] },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    // Two people acting on the same request at once (e.g. a customer cancelling
+    // while an admin approves) makes the second save fail instead of overwriting.
+    optimisticConcurrency: true,
+  },
 );
 
 collectionRequestSchema.index({ customer: 1, createdAt: -1 });

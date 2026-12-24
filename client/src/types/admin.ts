@@ -1,0 +1,176 @@
+import type { PaymentStatus, RequestStatus, TransactionStatus } from "@/lib/status";
+
+export interface AdminCategory {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  image: string;
+  pricePerKg: number;
+  acceptedExamples: string[];
+  isActive: boolean;
+  requestCount: number;
+  createdAt: string;
+  updatedAt: string;
+  priceHistory?: {
+    price: number;
+    changedAt: string;
+    changedBy?: { _id: string; name: string } | null;
+  }[];
+}
+
+export interface AdminArea {
+  _id: string;
+  name: string;
+  city: string;
+  description: string;
+  isActive: boolean;
+  operatorCount: number;
+  requestCount: number;
+  createdAt: string;
+}
+
+export interface AreaRef {
+  _id: string;
+  name: string;
+  city: string;
+  isActive?: boolean;
+}
+
+export interface AdminCenter {
+  _id: string;
+  name: string;
+  address: string;
+  area: AreaRef | null;
+  phone?: string;
+  email?: string;
+  description: string;
+  acceptedCategories: { _id: string; name: string; slug: string; isActive: boolean }[];
+  capacityKg?: number | null;
+  isActive: boolean;
+  processedItems: number;
+  recycledKg: number;
+  createdAt: string;
+}
+
+export interface OperatorStats {
+  totalAssigned: number;
+  inProgress: number;
+  completed: number;
+  collectedKg: number;
+}
+
+export interface AdminOperator {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  image?: string | null;
+  area: AreaRef | null;
+  isActive: boolean;
+  createdAt: string;
+  stats: OperatorStats;
+  statusBreakdown?: Partial<Record<RequestStatus, number>>;
+}
+
+export interface AssignableOperator {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  area: AreaRef | null;
+  inProgress: number;
+}
+
+export interface UserRef {
+  _id: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  image?: string | null;
+  role?: string;
+  isActive?: boolean;
+  area?: AreaRef | null;
+}
+
+export interface RequestItem {
+  _id: string;
+  category: { _id: string; slug: string; isActive: boolean } | string;
+  categoryName: string;
+  categoryImage?: string;
+  unitPrice: number;
+  estimatedWeight: number;
+  description?: string;
+  image?: string;
+  actualWeight?: number;
+  recyclableWeight?: number;
+  nonRecyclableWeight?: number;
+  recyclingCenter?: string | null;
+  recyclingCenterName?: string;
+  processingStatus: "PENDING" | "PROCESSED";
+  processingNotes?: string;
+  processedAt?: string;
+}
+
+export interface TimelineEntry {
+  status: RequestStatus;
+  note?: string;
+  by?: UserRef | string | null;
+  byRole?: "admin" | "operator" | "customer" | "system";
+  at: string;
+}
+
+export interface PaymentRecord {
+  _id: string;
+  requestNo?: string;
+  amount: number;
+  currency: string;
+  method: string;
+  status: TransactionStatus;
+  transactionId?: string;
+  paidAt?: string;
+  receiptUrl?: string;
+  failureReason?: string;
+  createdAt: string;
+}
+
+export interface PickupRequest {
+  _id: string;
+  requestNo: string;
+  customer: UserRef | string;
+  customerSnapshot: { name: string; email: string; phone?: string };
+  items: RequestItem[];
+  pickup: {
+    address: string;
+    area: string;
+    areaName: string;
+    city: string;
+    preferredDate: string;
+    timeSlot: string;
+    instructions?: string;
+  };
+  operator: UserRef | null;
+  schedule?: { date?: string; timeSlot?: string; confirmedAt?: string };
+  collectionDetails?: { collectedAt?: string; proofImage?: string; notes?: string };
+  totalEstimatedWeight: number;
+  totalActualWeight?: number;
+  totalRecyclableWeight?: number;
+  totalNonRecyclableWeight?: number;
+  estimatedFee: number;
+  finalFee?: number;
+  status: RequestStatus;
+  paymentStatus: PaymentStatus;
+  rejectionReason?: string;
+  cancellationReason?: string;
+  adminNotes?: string;
+  approvedAt?: string;
+  billedAt?: string;
+  paidAt?: string;
+  completedAt?: string;
+  timeline: TimelineEntry[];
+  payments?: PaymentRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type StatusCounts = Partial<Record<RequestStatus | "ALL", number>>;

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { dashboardFor, profileFor } from "@/lib/auth-client";
 import { initials } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export interface MenuUser {
   name: string;
@@ -24,11 +25,20 @@ export interface MenuUser {
   role?: string | null;
 }
 
-export function UserAvatar({ user, className }: { user: MenuUser; className?: string }) {
+export function UserAvatar({
+  user,
+  className,
+  fallbackClassName,
+}: {
+  user: MenuUser;
+  className?: string;
+  /** Classes for the initials, e.g. a larger text size on big avatars. */
+  fallbackClassName?: string;
+}) {
   return (
     <Avatar className={className}>
       {user.image && <AvatarImage src={user.image} alt="" />}
-      <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+      <AvatarFallback className={cn("bg-primary/10 font-semibold text-primary", fallbackClassName)}>
         {initials(user.name)}
       </AvatarFallback>
     </Avatar>

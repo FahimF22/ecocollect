@@ -45,6 +45,9 @@ export const canTransition = (from: RequestStatus, to: RequestStatus) =>
   TRANSITIONS[from].includes(to);
 
 export function assertTransition(from: RequestStatus, to: RequestStatus) {
+  if (from === to) {
+    throw ApiError.conflict(`This request is already ${STATUS_LABELS[from].toLowerCase()}`);
+  }
   if (!canTransition(from, to)) {
     throw ApiError.conflict(
       `A request that is ${STATUS_LABELS[from].toLowerCase()} cannot be moved to ${STATUS_LABELS[to].toLowerCase()}`,

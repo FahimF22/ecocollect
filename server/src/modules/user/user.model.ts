@@ -19,7 +19,8 @@ const userSchema = new Schema(
     area: { type: Schema.Types.ObjectId, ref: 'Area', default: null },
     address: { type: String, trim: true, maxlength: 250 },
   },
-  { collection: 'user', timestamps: true },
+  // No __v: documents must keep the exact shape Better Auth writes.
+  { collection: 'user', timestamps: true, versionKey: false },
 );
 
 export type UserDoc = InferSchemaType<typeof userSchema>;

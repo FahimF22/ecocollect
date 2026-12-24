@@ -1,14 +1,14 @@
 import { Suspense } from "react";
-import { RoleGate } from "@/components/auth/role-gate";
-import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
+import { DashboardGate } from "@/components/dashboard/dashboard-gate";
+import { ShellSkeleton } from "@/components/dashboard/shell/shell-skeleton";
 
-/** Operator area. Customers see Access Denied; admins go to the admin dashboard. */
+/** Operator area. Admins go to their own dashboard; customers see Access Denied. */
 export default function OperatorLayout({ children }: LayoutProps<"/operator">) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <RoleGate allow={["operator"]} redirectRoles={["admin"]}>
+    <Suspense fallback={<ShellSkeleton />}>
+      <DashboardGate allow={["operator"]} redirectRoles={["admin"]}>
         {children}
-      </RoleGate>
+      </DashboardGate>
     </Suspense>
   );
 }

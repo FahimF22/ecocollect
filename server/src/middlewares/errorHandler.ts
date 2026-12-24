@@ -45,6 +45,9 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     statusCode = 400;
     body.message = 'Validation failed';
     body.errors = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
+  } else if (err instanceof mongoose.Error.VersionError) {
+    statusCode = 409;
+    body.message = 'This record was changed by someone else just now. Refresh and try again.';
   } else if (err instanceof mongoose.Error.CastError) {
     statusCode = 400;
     body.message = `Invalid ${err.path}`;
