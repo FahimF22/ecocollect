@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { RoleGate } from "@/components/auth/role-gate";
-import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
+import { DashboardGate } from "@/components/dashboard/dashboard-gate";
+import { ShellSkeleton } from "@/components/dashboard/shell/shell-skeleton";
 
 /** Admin area. Customers and operators see Access Denied. */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <RoleGate allow={["admin"]}>{children}</RoleGate>
+    <Suspense fallback={<ShellSkeleton />}>
+      <DashboardGate allow={["admin"]}>{children}</DashboardGate>
     </Suspense>
   );
 }

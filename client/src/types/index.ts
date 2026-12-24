@@ -28,3 +28,13 @@ export interface PublicOverview {
   activeCategories: number;
   recyclingCenters: number;
 }
+
+export interface AppNotification {
+  _id: string;
+  type: "REQUEST" | "PAYMENT" | "RECYCLING" | "ACCOUNT" | "SYSTEM";
+  title: string;
+  message: string;
+  link?: string;
+  isRead: boolean;
+  createdAt: string;
+}
