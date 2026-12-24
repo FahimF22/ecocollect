@@ -32,7 +32,7 @@ Check it is running: `GET http://localhost:5000/api/health`
 | `STRIPE_SECRET_KEY`                                                      | payments | Stripe secret key (test mode)                                                                  |
 | `STRIPE_WEBHOOK_SECRET`                                                  | payments | Stripe webhook signing secret                                                                  |
 | `GEMINI_API_KEY`                                                         | AI       | Google Gemini API key                                                                          |
-| `GEMINI_MODEL`                                                           | —        | Gemini model (default `gemini-2.5-flash`)                                                      |
+| `GEMINI_MODEL`                                                           | —        | Gemini model (default `gemini-3.5-flash-lite`)                                                 |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | uploads  | Cloudinary credentials                                                                         |
 
 The server validates these at startup and exits with a clear message if a required one is missing or malformed.

@@ -12,6 +12,9 @@ import { webhook as stripeWebhook } from './modules/payment/payment.controller.j
 
 const app = express();
 
+// Behind Vercel's proxy: read the client IP from X-Forwarded-For (used by rate limits).
+if (isProduction) app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(
   cors({

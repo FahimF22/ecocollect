@@ -31,7 +31,7 @@ const envSchema = z.object({
 
   // AI assistant — Google Gemini
   GEMINI_API_KEY: z.string().min(1).optional(),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
 
   // Image uploads — Cloudinary
   CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),

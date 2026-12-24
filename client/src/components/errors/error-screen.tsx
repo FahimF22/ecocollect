@@ -8,10 +8,19 @@ interface ErrorScreenProps {
   title: string;
   description: string;
   actions: ReactNode;
+  /** Small print under the actions, e.g. an error reference. */
+  detail?: ReactNode;
 }
 
 /** Shared layout for the 404, 403, 401 and 500 pages. */
-export function ErrorScreen({ code, icon: Icon, title, description, actions }: ErrorScreenProps) {
+export function ErrorScreen({
+  code,
+  icon: Icon,
+  title,
+  description,
+  actions,
+  detail,
+}: ErrorScreenProps) {
   return (
     <div className="relative flex min-h-svh flex-col overflow-hidden bg-background">
       <div
@@ -32,6 +41,7 @@ export function ErrorScreen({ code, icon: Icon, title, description, actions }: E
           <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{title}</h1>
           <p className="mt-4 text-lg text-muted-foreground">{description}</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">{actions}</div>
+          {detail && <p className="mt-6 text-xs text-muted-foreground">{detail}</p>}
         </div>
       </main>
     </div>

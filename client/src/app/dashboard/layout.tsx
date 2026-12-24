@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AssistantLauncher } from "@/components/assistant/assistant-launcher";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { ShellSkeleton } from "@/components/dashboard/shell/shell-skeleton";
 
@@ -8,6 +9,7 @@ export default function CustomerLayout({ children }: LayoutProps<"/dashboard">) 
     <Suspense fallback={<ShellSkeleton />}>
       <DashboardGate allow={["customer"]} redirectRoles={["admin", "operator"]}>
         {children}
+        <AssistantLauncher reserveSpace />
       </DashboardGate>
     </Suspense>
   );
