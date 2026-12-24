@@ -33,6 +33,7 @@ const LIST_FIELDS = [
 const SORT_FIELDS: Record<ListRequestsQuery['sortBy'], string> = {
   createdAt: 'createdAt',
   preferredDate: 'pickup.preferredDate',
+  scheduledDate: 'schedule.date',
   estimatedFee: 'estimatedFee',
   finalFee: 'finalFee',
   requestNo: 'requestNo',
