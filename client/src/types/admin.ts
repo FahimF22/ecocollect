@@ -227,11 +227,66 @@ export interface CustomerSummary {
   awaitingPayment: number;
   collectedKg: number;
   recycledKg: number;
+  nonRecycledKg: number;
+  pendingKg: number;
   collectedPickups: number;
   totalPaid: number;
   payments: number;
   statusCounts: StatusCounts;
   recent: PickupRequest[];
+}
+
+/** GET /api/admin/dashboard: everything on the admin dashboard. */
+export interface AdminDashboard {
+  cards: {
+    totalCustomers: number;
+    totalOperators: number;
+    activeOperators: number;
+    totalRequests: number;
+    pending: number;
+    scheduled: number;
+    completed: number;
+    collectedKg: number;
+    recycledKg: number;
+    revenue: number;
+    payments: number;
+  };
+  statusCounts: StatusCounts;
+  monthly: {
+    month: string;
+    requests: number;
+    completed: number;
+    revenue: number;
+    payments: number;
+  }[];
+  categories: {
+    category: string;
+    name: string;
+    collectedKg: number;
+    requests: number;
+    fees: number;
+  }[];
+  recycling: { recycledKg: number; nonRecycledKg: number; pendingKg: number };
+  areas: {
+    area: string;
+    name: string;
+    city: string;
+    isActive: boolean;
+    requests: number;
+    completed: number;
+    collectedKg: number;
+    revenue: number;
+  }[];
+  centers: {
+    center: string;
+    name: string;
+    areaName: string | null;
+    isActive: boolean;
+    items: number;
+    requests: number;
+    recyclableKg: number;
+    nonRecyclableKg: number;
+  }[];
 }
 
 /** GET /api/operator/requests/summary: the operator dashboard numbers. */
@@ -248,6 +303,8 @@ export interface OperatorSummary {
   statusCounts: StatusCounts;
   monthly: { month: string; pickups: number; weightKg: number }[];
   upcoming: PickupRequest[];
+  categories: { category: string; name: string; collectedKg: number; requests: number }[];
+  pendingKg: number;
 }
 
 /** An active recycling center an operator can send a category to. */
