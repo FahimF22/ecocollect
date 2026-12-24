@@ -21,7 +21,7 @@ export function ShellSkeleton() {
             <Skeleton className="size-9 rounded-full" />
           </div>
         </div>
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <DashboardSkeleton />
         </div>
       </div>
