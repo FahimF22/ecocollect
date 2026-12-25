@@ -49,7 +49,7 @@ export function RecyclingManager() {
     <>
       <PageIntro
         title="Recycling"
-        description="After a customer pays, record how much of each category was recycled. The request completes when every category is processed."
+        description="After a customer pays, record how much of each category was recycled. When every category is processed, mark the request as completed."
       />
 
       <Tabs value={params.view} onValueChange={(view) => setParams({ view })} className="mb-4">
@@ -127,7 +127,7 @@ export function RecyclingManager() {
             <EmptyState
               icon={PackageCheck}
               title="No completed pickups yet"
-              description="Requests move here once every category has been processed."
+              description="Requests move here once you mark them as completed."
             />
           ) : (
             <RequestsTable

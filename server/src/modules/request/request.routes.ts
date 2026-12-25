@@ -42,3 +42,4 @@ operatorRequestRoutes.get('/:id', operatorController.getOne);
 operatorRequestRoutes.patch('/:id/schedule', operatorController.schedule);
 operatorRequestRoutes.patch('/:id/collect', operatorController.collect);
 operatorRequestRoutes.patch('/:id/items/:itemId/process', operatorController.processItem);
+operatorRequestRoutes.patch('/:id/complete', operatorController.complete);
