@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { env } from '../config/env.js';
-import { getDbStatus } from '../config/db.js';
+import { connectDB, getDbStatus } from '../config/db.js';
 import { ensureDb } from '../middlewares/ensureDb.js';
 import adminRoutes from './admin.routes.js';
 import aiRoutes from '../modules/ai/ai.routes.js';
@@ -17,7 +17,9 @@ import userRoutes from '../modules/user/user.routes.js';
 const router = Router();
 
 // Health check stays before `ensureDb` so it still answers when the database is down.
-router.get('/health', (_req, res) => {
+// It first tries to connect, because a fresh serverless instance has not connected yet.
+router.get('/health', async (_req, res) => {
+  await connectDB().catch(() => undefined); // a failure is reported below
   const database = getDbStatus();
   const healthy = database === 'connected';
 
