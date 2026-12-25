@@ -81,6 +81,9 @@ export function RequestsTable({
                       <RequestStatusBadge status={request.status} />
                     </div>
                     <p className="truncate text-sm">{categoryNames(request)}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {request.pickup.address}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {showCustomer && `${request.customerSnapshot.name} · `}
                       {request.pickup.areaName} · {formatDate(request.pickup.preferredDate)} ·{" "}
@@ -143,9 +146,15 @@ export function RequestsTable({
                   <p className="truncate">{categoryNames(request)}</p>
                   <p className="text-xs text-muted-foreground">{weight(request)}</p>
                 </TableCell>
-                <TableCell>
+                <TableCell className="max-w-60">
                   <p>
                     {request.pickup.areaName}, {request.pickup.city}
+                  </p>
+                  <p
+                    className="truncate text-xs text-muted-foreground"
+                    title={request.pickup.address}
+                  >
+                    {request.pickup.address}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {formatDate(request.schedule?.date ?? request.pickup.preferredDate)} ·{" "}
