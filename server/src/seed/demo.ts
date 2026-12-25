@@ -678,26 +678,33 @@ async function main() {
   const built = plans.map((plan) => buildRequest(plan, catalog, adminPerson));
 
   // Validate every document against the real schemas, then insert with our dates.
-  const requestDocs = built.map(({ request }) => {
-    const doc = new CollectionRequest(request);
-    const error = doc.validateSync();
-    if (error) throw error;
-    return {
-      ...doc.toObject(),
-      __v: 0,
-      createdAt: request.createdAt,
-      updatedAt: request.updatedAt,
-    };
-  });
-  const paymentDocs = built.flatMap(({ payment }) => {
-    if (!payment) return [];
-    const doc = new Payment(payment);
-    const error = doc.validateSync();
-    if (error) throw error;
-    return [
-      { ...doc.toObject(), __v: 0, createdAt: payment.createdAt, updatedAt: payment.updatedAt },
-    ];
-  });
+  // validate() throws a ValidationError for the first document that breaks a rule.
+  const requestDocs = await Promise.all(
+    built.map(async ({ request }) => {
+      const doc = new CollectionRequest(request);
+      await doc.validate();
+      return {
+        ...doc.toObject(),
+        __v: 0,
+        createdAt: request.createdAt,
+        updatedAt: request.updatedAt,
+      };
+    }),
+  );
+  const paymentDocs = await Promise.all(
+    built.flatMap(({ payment }) => {
+      if (!payment) return [];
+      const doc = new Payment(payment);
+      return [
+        doc.validate().then(() => ({
+          ...doc.toObject(),
+          __v: 0,
+          createdAt: payment.createdAt,
+          updatedAt: payment.updatedAt,
+        })),
+      ];
+    }),
+  );
   await CollectionRequest.collection.insertMany(requestDocs);
   if (paymentDocs.length) await Payment.collection.insertMany(paymentDocs);
 
