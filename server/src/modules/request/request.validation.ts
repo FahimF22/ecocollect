@@ -131,7 +131,7 @@ export const collectRequestSchema = z
         error: 'Enter the actual weight for each category',
       })
       .min(1, 'Enter the actual weight for each category'),
-    proofImage: z.url({ error: 'Upload a photo of the collected waste' }),
+    proofImage: z.url({ error: 'Invalid proof image URL' }).optional(),
     notes: optionalText(1000),
     collectedAt: z.iso
       .datetime({ offset: true, error: 'Enter a valid collection time' })

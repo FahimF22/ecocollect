@@ -47,7 +47,7 @@ const weight = z
 const collectSchema = z
   .object({
     weights: z.array(z.object({ value: weight })),
-    proof: imageFileSchema.refine((file) => file !== null, "Add a photo of the collected waste"),
+    proof: imageFileSchema, // optional
     collectedAt: z
       .string()
       .min(1, "Enter when you collected it")
@@ -133,8 +133,8 @@ export function CollectDialog({
 
   const save = useMutation({
     mutationFn: async (values: CollectInput) => {
-      const file = values.proof as File;
-      if (uploaded.current?.file !== file) {
+      const file = values.proof as File | null;
+      if (file && uploaded.current?.file !== file) {
         const body = new FormData();
         body.append("image", file);
         body.append("purpose", "collection-proof");
@@ -149,7 +149,7 @@ export function CollectDialog({
             itemId: item._id,
             actualWeight: Number(values.weights[index]?.value),
           })),
-          proofImage: uploaded.current.url,
+          ...(file && uploaded.current ? { proofImage: uploaded.current.url } : {}),
           collectedAt: new Date(values.collectedAt).toISOString(),
           ...(notes ? { notes } : {}),
         },
@@ -229,7 +229,7 @@ export function CollectDialog({
             <FeePreview control={form.control} request={request} />
 
             <div className="grid gap-5 sm:grid-cols-[12rem_1fr]">
-              <FormField control={form.control} name="proof" label="Proof photo">
+              <FormField control={form.control} name="proof" label="Proof photo (optional)">
                 {({ value, onChange, id, "aria-invalid": invalid }) => (
                   <ImagePicker
                     id={id}

@@ -50,11 +50,17 @@ export const processItem: RequestHandler = async (req, res) => {
   const { id, itemId } = itemParams.parse(req.params);
   const input = processItemSchema.parse(req.body);
   const request = await operatorService.processItem(req.user!, id, itemId, input);
+  const allProcessed = request.items.every((item) => item.processingStatus === 'PROCESSED');
   sendResponse(res, {
-    message:
-      request.status === 'COMPLETED'
-        ? 'Recycling recorded. Request completed.'
-        : 'Recycling recorded',
+    message: allProcessed
+      ? 'Recycling recorded. Every category is processed: you can now complete the request.'
+      : 'Recycling recorded',
     data: request,
   });
+};
+
+export const complete: RequestHandler = async (req, res) => {
+  const { id } = idParams.parse(req.params);
+  const request = await operatorService.completeRequest(req.user!, id);
+  sendResponse(res, { message: 'Request completed', data: request });
 };

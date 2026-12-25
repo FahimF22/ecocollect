@@ -49,7 +49,10 @@ function NextStep({ request }: { request: PickupRequest }) {
       icon: CreditCard,
       text: `Waiting for the customer to pay ${formatBDT(request.finalFee)}. Recycling opens after payment.`,
     },
-    PAID: { icon: CalendarCheck, text: "Payment received. Record how each category was recycled." },
+    PAID: {
+      icon: CalendarCheck,
+      text: "Payment received. Record how each category was recycled, then mark the request as completed.",
+    },
   };
   const step = message[request.status];
   if (!step) return null;

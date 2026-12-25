@@ -206,7 +206,8 @@ export async function collectRequest(user: AuthUser, id: string, input: CollectR
   const request = await findAssigned(user._id, id);
   assertTransition(request.status, 'COLLECTED');
 
-  if (!isOwnImageUrl(input.proofImage, 'collections')) {
+  // The proof photo is optional; when given it must be one uploaded through EcoCollect.
+  if (input.proofImage && !isOwnImageUrl(input.proofImage, 'collections')) {
     throw fieldError('proofImage', 'Upload the proof photo through EcoCollect');
   }
 
@@ -286,8 +287,8 @@ export async function collectRequest(user: AuthUser, id: string, input: CollectR
 
 /**
  * Record how one category was sorted after payment. Recyclable and
- * non-recyclable weights must add up to the collected weight. When every
- * category is processed the request is COMPLETED.
+ * non-recyclable weights must add up to the collected weight. Once every
+ * category is processed the operator can complete the request (completeRequest).
  */
 export async function processItem(
   user: AuthUser,
@@ -338,40 +339,58 @@ export async function processItem(
   item.processingNotes = input.notes;
   item.processingStatus = 'PROCESSED';
   item.processedAt = now;
-
-  const done = request.items.every((entry) => entry.processingStatus === 'PROCESSED');
-  if (done) {
-    request.totalRecyclableWeight = round2(
-      request.items.reduce((sum, entry) => sum + (entry.recyclableWeight ?? 0), 0),
-    );
-    request.totalNonRecyclableWeight = round2(
-      request.items.reduce((sum, entry) => sum + (entry.nonRecyclableWeight ?? 0), 0),
-    );
-    moveTo(
-      request,
-      'COMPLETED',
-      { id: user._id, role: 'operator' },
-      `Recycling recorded: ${kg(request.totalRecyclableWeight)} recycled`,
-    );
-  }
   await request.save();
 
-  if (done) {
-    await Promise.all([
-      notify(request.customer, {
-        type: 'RECYCLING',
-        title: 'Pickup completed',
-        message: `${request.requestNo} is complete: ${kg(request.totalRecyclableWeight ?? 0)} of your waste was recycled. Thank you!`,
-        link: requestLink.customer(request._id),
-      }),
-      notifyAdmins({
-        type: 'RECYCLING',
-        title: 'Request completed',
-        message: `${user.name} finished recycling ${request.requestNo}.`,
-        link: requestLink.admin(request._id),
-      }),
-    ]);
+  return getAssignedRequest(user._id, id);
+}
+
+/**
+ * PAID → COMPLETED. The operator marks the request as completed once every
+ * category has been processed; the recycling totals are saved and the customer
+ * is notified.
+ */
+export async function completeRequest(user: AuthUser, id: string) {
+  const request = await findAssigned(user._id, id);
+  if (request.status === 'COMPLETED') throw ApiError.conflict('This request is already completed');
+  if (request.status !== 'PAID') {
+    throw ApiError.conflict('Only a paid request can be completed');
   }
+
+  const pending = request.items.filter((entry) => entry.processingStatus !== 'PROCESSED');
+  if (pending.length > 0) {
+    throw ApiError.conflict(
+      `Record the recycling for ${pending.map((entry) => entry.categoryName).join(', ')} first`,
+    );
+  }
+
+  request.totalRecyclableWeight = round2(
+    request.items.reduce((sum, entry) => sum + (entry.recyclableWeight ?? 0), 0),
+  );
+  request.totalNonRecyclableWeight = round2(
+    request.items.reduce((sum, entry) => sum + (entry.nonRecyclableWeight ?? 0), 0),
+  );
+  moveTo(
+    request,
+    'COMPLETED',
+    { id: user._id, role: 'operator' },
+    `Recycling recorded: ${kg(request.totalRecyclableWeight)} recycled`,
+  );
+  await request.save();
+
+  await Promise.all([
+    notify(request.customer, {
+      type: 'RECYCLING',
+      title: 'Pickup completed',
+      message: `${request.requestNo} is complete: ${kg(request.totalRecyclableWeight)} of your waste was recycled. Thank you!`,
+      link: requestLink.customer(request._id),
+    }),
+    notifyAdmins({
+      type: 'RECYCLING',
+      title: 'Request completed',
+      message: `${user.name} finished recycling ${request.requestNo}.`,
+      link: requestLink.admin(request._id),
+    }),
+  ]);
 
   return getAssignedRequest(user._id, id);
 }

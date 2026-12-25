@@ -36,7 +36,7 @@ The database is seeded with about eight months of demo history so the charts hav
 **Operator**
 
 - Dashboard cards and charts: collection statistics, waste by category, total collected weight and the share recycled
-- Confirm pickup schedules, record the measured weight of each category with an optional proof photo, and record which recycling center received each category
+- Confirm pickup schedules, record the measured weight of each category with an optional proof photo, record which recycling center received each category, then mark the request as completed
 
 **Admin**
 
