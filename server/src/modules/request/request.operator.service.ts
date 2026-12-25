@@ -206,7 +206,8 @@ export async function collectRequest(user: AuthUser, id: string, input: CollectR
   const request = await findAssigned(user._id, id);
   assertTransition(request.status, 'COLLECTED');
 
-  if (!isOwnImageUrl(input.proofImage, 'collections')) {
+  // The proof photo is optional; when given it must be one uploaded through EcoCollect.
+  if (input.proofImage && !isOwnImageUrl(input.proofImage, 'collections')) {
     throw fieldError('proofImage', 'Upload the proof photo through EcoCollect');
   }
 
