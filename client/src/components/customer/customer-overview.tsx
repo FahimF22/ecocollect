@@ -97,7 +97,7 @@ export function CustomerOverview() {
               loading={loading}
             />
             <StatCard
-              label="Pending"
+              label="Pending requests"
               icon={Hourglass}
               accent="amber"
               value={formatNumber(data?.pending ?? 0)}
@@ -105,7 +105,7 @@ export function CustomerOverview() {
               loading={loading}
             />
             <StatCard
-              label="Scheduled"
+              label="Scheduled pickups"
               icon={CalendarClock}
               accent="sky"
               value={formatNumber(data?.scheduled ?? 0)}
@@ -113,7 +113,7 @@ export function CustomerOverview() {
               loading={loading}
             />
             <StatCard
-              label="Completed"
+              label="Completed collections"
               icon={CheckCircle2}
               accent="violet"
               value={formatNumber(data?.completed ?? 0)}
@@ -121,7 +121,7 @@ export function CustomerOverview() {
               loading={loading}
             />
             <StatCard
-              label="Waste collected"
+              label="Total waste collected"
               icon={Scale}
               accent="slate"
               value={formatKg(data?.collectedKg ?? 0)}
@@ -129,7 +129,7 @@ export function CustomerOverview() {
               loading={loading}
             />
             <StatCard
-              label="Total paid"
+              label="Total amount paid"
               icon={CreditCard}
               accent="rose"
               value={formatBDT(data?.totalPaid ?? 0)}

@@ -39,7 +39,7 @@ export function WhyChooseUs() {
   return (
     <section className="container-page py-16 sm:py-20" aria-labelledby="why-heading">
       <SectionHeading
-        eyebrow="Why EcoCollect"
+        eyebrow="Why choose us"
         title={<span id="why-heading">Built on transparency, not guesswork</span>}
         description="Waste collection usually ends at the truck. We show you what happens next."
       />

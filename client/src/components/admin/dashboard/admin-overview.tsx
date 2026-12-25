@@ -116,7 +116,7 @@ export function AdminOverview() {
               loading={loading}
             />
             <StatCard
-              label="Collection requests"
+              label="Total collection requests"
               icon={ClipboardList}
               accent="sky"
               value={formatNumber(cards?.totalRequests)}
@@ -148,7 +148,7 @@ export function AdminOverview() {
               loading={loading}
             />
             <StatCard
-              label="Waste collected"
+              label="Total waste collected"
               icon={Scale}
               accent="slate"
               value={formatKg(cards?.collectedKg)}
@@ -156,7 +156,7 @@ export function AdminOverview() {
               loading={loading}
             />
             <StatCard
-              label="Waste recycled"
+              label="Total recycled waste"
               icon={Recycle}
               value={formatKg(cards?.recycledKg)}
               hint="Sent to recycling centers"

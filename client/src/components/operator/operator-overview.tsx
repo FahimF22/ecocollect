@@ -90,14 +90,14 @@ export function OperatorOverview() {
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             <StatCard
-              label="Total assigned"
+              label="Total assigned requests"
               icon={ClipboardList}
               value={formatNumber(data?.totalAssigned ?? 0)}
               hint="All pickups given to you"
               loading={loading}
             />
             <StatCard
-              label="New assigned"
+              label="New assigned requests"
               icon={Inbox}
               accent="amber"
               value={formatNumber(data?.newAssigned ?? 0)}
@@ -105,7 +105,7 @@ export function OperatorOverview() {
               loading={loading}
             />
             <StatCard
-              label="Scheduled"
+              label="Scheduled pickups"
               icon={CalendarClock}
               accent="sky"
               value={formatNumber(data?.scheduled ?? 0)}
@@ -113,7 +113,7 @@ export function OperatorOverview() {
               loading={loading}
             />
             <StatCard
-              label="Collected"
+              label="Collected requests"
               icon={Scale}
               accent="slate"
               value={formatNumber(data?.collected ?? 0)}
@@ -121,7 +121,7 @@ export function OperatorOverview() {
               loading={loading}
             />
             <StatCard
-              label="Completed"
+              label="Completed requests"
               icon={CheckCircle2}
               accent="violet"
               value={formatNumber(data?.completed ?? 0)}
