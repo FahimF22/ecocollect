@@ -4,12 +4,17 @@ import { forbidden, redirect, unauthorized } from "next/navigation";
 import { cache } from "react";
 import { auth } from "./auth";
 import { dashboardFor, type Role } from "./auth-client";
+import { connectMongo } from "./db";
 
 /**
  * Read the Better Auth session for the current request (deduplicated per render).
  * It reads request headers, so call it inside a <Suspense> boundary.
  */
-export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
+export const getSession = cache(async () => {
+  const requestHeaders = await headers(); // first, so prerendering stops before any database call
+  await connectMongo(); // recovers a client whose first connection failed (see connectMongo)
+  return auth.api.getSession({ headers: requestHeaders });
+});
 
 interface RequireRoleOptions {
   /** Roles that are sent to their own dashboard instead of seeing Access Denied. */
