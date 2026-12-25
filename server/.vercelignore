@@ -1,0 +1,9 @@
+# Files the Vercel CLI must never upload: local secrets, build output and tests
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+test
+*.log
