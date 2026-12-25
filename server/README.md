@@ -39,14 +39,17 @@ The server validates these at startup and exits with a clear message if a requir
 
 ## Scripts
 
-| Script                            | What it does                  |
-| --------------------------------- | ----------------------------- |
-| `npm run dev`                     | Start with hot reload (tsx)   |
-| `npm run build`                   | Compile TypeScript to `dist/` |
-| `npm start`                       | Run the compiled build        |
-| `npm run lint`                    | ESLint                        |
-| `npm run typecheck`               | TypeScript type check         |
-| `npm run format` / `format:check` | Prettier                      |
+| Script                            | What it does                                                             |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`                     | Start with hot reload (tsx)                                              |
+| `npm run build`                   | Compile TypeScript to `dist/`                                            |
+| `npm start`                       | Run the compiled build                                                   |
+| `npm test`                        | Vitest + Supertest suites (offline, no database needed)                  |
+| `npm run seed`                    | Categories, service areas and recycling centers                          |
+| `npm run seed:demo`               | Demo logins and eight months of demo pickups (`-- --clean-test` as well) |
+| `npm run lint`                    | ESLint                                                                   |
+| `npm run typecheck`               | TypeScript type check                                                    |
+| `npm run format` / `format:check` | Prettier                                                                 |
 
 ## Project structure
 
@@ -56,17 +59,21 @@ src/
 ├── index.ts               Connects to MongoDB, then starts listening
 ├── config/                Environment validation (zod) and the MongoDB connection
 ├── constants/             Roles, request/payment statuses, time slots
-├── middlewares/           authenticate, authorize, ensureDb, notFound, errorHandler
+├── middlewares/           authenticate, authorize, rateLimit, ensureDb, notFound, errorHandler
 ├── modules/<feature>/     One folder per feature: model, validation, service, controller, routes
 │   ├── user/              Users created by Better Auth (collection `user`)
 │   ├── category/          Waste categories with price per kg and price history
 │   ├── area/              Service areas
 │   ├── recyclingCenter/   Recycling centers
 │   ├── request/           Collection requests and the status workflow
-│   ├── payment/           Payment attempts (Stripe)
-│   └── notification/      In-app notifications
+│   ├── payment/           Payment attempts, Stripe Checkout and webhooks
+│   ├── notification/      In-app notifications
+│   ├── stats/             Dashboard aggregations
+│   └── ai/                EcoBot assistant (Google Gemini)
 ├── routes/                Mounts every module under /api
+├── seed/                  Starter catalogue and demo data
 └── utils/                 ApiError, response helpers, shared zod schemas, ownership checks
+test/                      Vitest + Supertest suites
 ```
 
 ## Authentication and roles

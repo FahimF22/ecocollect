@@ -22,7 +22,7 @@ app.use(
     credentials: true,
   }),
 );
-app.use(morgan(isProduction ? 'combined' : 'dev'));
+if (env.NODE_ENV !== 'test') app.use(morgan(isProduction ? 'combined' : 'dev'));
 
 // Stripe signs the raw request body, so the webhook reads it before express.json() parses it.
 app.post(
