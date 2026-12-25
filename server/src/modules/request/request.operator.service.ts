@@ -221,13 +221,17 @@ export async function collectRequest(user: AuthUser, id: string, input: CollectR
   }
 
   const now = new Date();
-  const collectedAt = input.collectedAt ? new Date(input.collectedAt) : now;
+  let collectedAt = input.collectedAt ? new Date(input.collectedAt) : now;
   if (collectedAt.getTime() > now.getTime() + 5 * 60_000) {
     throw fieldError('collectedAt', 'Collection time cannot be in the future');
   }
-  if (collectedAt < request.createdAt) {
+  // The form sends the time to the minute, so a collection recorded in the same minute
+  // as the request can look a few seconds early. That counts as the request time.
+  const requestMinute = Math.floor(request.createdAt.getTime() / 60_000) * 60_000;
+  if (collectedAt.getTime() < requestMinute) {
     throw fieldError('collectedAt', 'Collection time cannot be before the request was made');
   }
+  if (collectedAt < request.createdAt) collectedAt = request.createdAt;
 
   request.items.forEach((item, index) => {
     const weight = weights.get(String(item._id));
