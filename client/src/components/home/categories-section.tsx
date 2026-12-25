@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { Button } from "@/components/ui/button";
 import { getActiveCategories } from "@/lib/public-data";
 
-/** Active categories straight from the database (cached for a few minutes). */
+/** Every active category, straight from the database (cached for a few minutes). */
 export async function CategoriesSection() {
   const categories = await getActiveCategories();
 
@@ -32,9 +32,9 @@ export async function CategoriesSection() {
           Categories are being updated. Please check back in a moment.
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.slice(0, 6).map((category, index) => (
-            <Reveal key={category._id} delay={(index % 3) * 0.06} className="h-full">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {categories.map((category, index) => (
+            <Reveal key={category._id} delay={(index % 4) * 0.06} className="h-full">
               <CategoryCard category={category} />
             </Reveal>
           ))}
