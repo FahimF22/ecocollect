@@ -4,11 +4,11 @@ EcoCollect lets households and businesses book waste pickups online. Admins appr
 
 ## Live demo
 
-|             |                                                        |
-| ----------- | ------------------------------------------------------ |
-| Frontend    | _added after deployment_                               |
-| Backend API | _added after deployment_ (health check: `/api/health`) |
-| Repository  | https://github.com/FahimF22/ecocollect                 |
+|             |                                                                     |
+| ----------- | ------------------------------------------------------------------- |
+| Frontend    | https://ecocollect-web-gamma.vercel.app                             |
+| Backend API | https://ecocollect-api-six.vercel.app (health check: `/api/health`) |
+| Repository  | https://github.com/FahimF22/ecocollect                              |
 
 ### Demo accounts
 
@@ -122,10 +122,11 @@ GitHub Actions runs lint, typecheck, tests and the format check for both apps on
 
 ## Deployment
 
-The two apps are deployed as two Vercel projects from this repository, with root directories `client` and `server`.
+The two apps are deployed as two Vercel projects from this repository, with root directories `client` and `server`. Every push to `main` deploys both; each app's `vercel.json` turns off deployments from `dev`.
 
 - **Server env:** everything in `server/.env.example`, with `NODE_ENV=production`, and `CLIENT_URL` and `AUTH_URL` set to the frontend URL
 - **Client env:** everything in `client/.env.example`, with `BETTER_AUTH_URL` set to the frontend URL and `NEXT_PUBLIC_API_URL` set to `<API URL>/api`
+- **Better Auth secret:** use the same `BETTER_AUTH_SECRET` wherever the same database is used. Better Auth encrypts its JWT signing keys with it
 - **Stripe:** a webhook endpoint at `<API URL>/api/payments/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `payment_intent.payment_failed`
 - **Google OAuth:** add `<frontend URL>/api/auth/callback/google` as an authorised redirect URI
 - **MongoDB Atlas:** allow connections from Vercel (`0.0.0.0/0`)
